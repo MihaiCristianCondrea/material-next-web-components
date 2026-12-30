@@ -57,10 +57,21 @@ export interface PermissionGroup {
   >;
 }
 
+/**
+ * A Material Symbol in a circle, before a settings row (`SettingsPreferenceStyle`). The colors stay the same in every
+ * theme; without them the circle takes the theme's secondary container.
+ */
+export interface SettingsIcon {
+  name: string;
+  color?: string;
+  container?: string;
+}
+
 /** One row of the app's own settings, which opens one of its screens. */
 export interface AppSettingsRow {
   title: string;
   summary?: string;
+  icon?: SettingsIcon;
   /** Without a screen the row stands for something the preview does not draw. */
   screen?: string;
 }

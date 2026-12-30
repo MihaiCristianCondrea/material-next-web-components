@@ -8,28 +8,92 @@ import '@material/web/iconbutton/icon-button.js';
 import '@material/web/textfield/outlined-text-field.js';
 import {html, nothing} from 'lit';
 import {entrance} from '../../motion/entrance.js';
-import type {Toolkit, ToolkitScreen} from '../domain/toolkit.js';
+import type {
+  AppSettingsRow,
+  Toolkit,
+  ToolkitScreen,
+} from '../domain/toolkit.js';
 import {setter} from '../domain/state.js';
 import {symbol} from '../ui/parts.js';
 import {linkPref, prefSection, settingsList} from '../ui/preferences.js';
 import {toolkitPage} from './page.js';
 
-interface Entry {
-  title: string;
-  summary?: string;
-  screen?: string;
+/** A settings page of App Toolkit's, as the settings list opens it. */
+interface RootRow extends AppSettingsRow {
+  screen?: ToolkitScreen;
 }
 
-/** Every row of every settings page, with the page it is on (`SettingsSearchDataSource`). */
-const searchIndex = ({strings, settings}: Toolkit): Entry[] => {
-  const {display, privacy, advanced, about, theme} = strings;
+/** App Toolkit's own rows: those over the app's settings, and those under them. */
+const rootRows = ({
+  strings: {settings: words},
+}: Toolkit): {top: RootRow[]; bottom: RootRow[]} => ({
+  top: [
+    {
+      title: words.notifications,
+      summary: words.notificationsSummary,
+      icon: {name: 'notifications', color: '#8d0154', container: '#ffd8ef'},
+    },
+    {
+      title: words.display,
+      summary: words.displaySummary,
+      icon: {name: 'palette', color: '#763504', container: '#ffdcc3'},
+      screen: 'settings-display',
+    },
+  ],
+  bottom: [
+    {
+      title: words.privacy,
+      summary: words.privacySummary,
+      icon: {name: 'security', color: '#014e69', container: '#bde9ff'},
+      screen: 'settings-privacy',
+    },
+    {
+      title: words.advanced,
+      summary: words.advancedSummary,
+      icon: {name: 'build', color: '#572aa4', container: '#eedcfe'},
+      screen: 'settings-advanced',
+    },
+    {
+      title: words.about,
+      summary: words.aboutSummary,
+      icon: {name: 'info', color: '#484848', container: '#e3e3e3'},
+      screen: 'settings-about',
+    },
+  ],
+});
+
+/** A row the search finds by its `text`. */
+interface Result {
+  row: AppSettingsRow;
+  text: string;
+}
+
+/**
+ * What the search looks through (`SettingsSearchIndex`): the settings list's own rows, shown as they are there, then
+ * every row of every page, shown with the page it is on.
+ */
+const searchIndex = (toolkit: Toolkit): Result[] => {
+  const {settings, display, privacy, advanced, about, theme} = toolkit.strings;
+  const {top, bottom} = rootRows(toolkit);
+  const root = [
+    ...top,
+    ...toolkit.settings.flatMap(({rows}) => rows),
+    ...bottom,
+  ].map((row) => ({row, text: `${row.title} ${row.summary ?? ''}`}));
   const on = (
     screen: ToolkitScreen,
+    page: string,
     ...rows: Array<[title: string, summary?: string]>
-  ) => rows.map(([title, summary]) => ({title, summary, screen}));
+  ) =>
+    rows.map(([title, summary]) => ({
+      row: {title, summary: page, screen},
+      text: `${title} ${summary ?? ''} ${page}`,
+    }));
   return [
+    ...root,
     ...on(
       'settings-display',
+      settings.display,
       [display.darkTheme, display.darkThemeSystem],
       [display.dynamicColors, display.dynamicColorsSummary],
       [display.bounceClick, display.bounceClickSummary],
@@ -39,35 +103,38 @@ const searchIndex = ({strings, settings}: Toolkit): Entry[] => {
     ),
     ...on(
       'settings-theme',
+      theme.title,
       [theme.palette],
       [theme.mode],
       [theme.amoled, theme.amoledSummary]
     ),
-    ...settings.flatMap(({rows}) => rows),
     ...on(
       'settings-privacy',
+      settings.privacy,
       [privacy.policy, privacy.policySummary],
       [privacy.terms, privacy.termsSummary],
       [privacy.conduct, privacy.conductSummary],
       [privacy.notices, privacy.noticesSummary],
       [privacy.license, privacy.licenseSummary]
     ),
-    ...on('settings-permissions', [
+    ...on('settings-permissions', settings.privacy, [
       privacy.permissions,
       privacy.permissionsSummary,
     ]),
-    ...on('settings-ads', [privacy.ads, privacy.adsSummary]),
-    ...on('settings-diagnostics', [
+    ...on('settings-ads', settings.privacy, [privacy.ads, privacy.adsSummary]),
+    ...on('settings-diagnostics', settings.privacy, [
       privacy.diagnostics,
       privacy.diagnosticsSummary,
     ]),
     ...on(
       'settings-advanced',
+      settings.advanced,
       [advanced.bugReport, advanced.bugReportSummary],
       [advanced.storageAndCache, advanced.storageAndCacheSummary]
     ),
     ...on(
       'settings-about',
+      settings.about,
       [about.build],
       [about.toolkit],
       [about.licenses, about.licensesSummary],
@@ -112,43 +179,26 @@ export const settingsScreen = (toolkit: Toolkit) => {
     ],
     render(state) {
       const query = String(state.query ?? '');
-      const needle = query.trim().toLowerCase();
-      const row = ({title, summary, screen}: Entry) =>
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      const row = ({title, summary, icon, screen}: AppSettingsRow) =>
         linkPref({
           title,
           summary,
+          icon,
           previewOnly: !screen,
           onClick: () => screen && state.go?.(screen),
         });
-      const page = (title: string, summary: string, screen?: ToolkitScreen) =>
-        row({title, summary, screen});
+      const {top, bottom} = rootRows(toolkit);
       const groups = () => [
-        prefSection(
-          null,
-          [
-            page(words.notifications, words.notificationsSummary),
-            page(words.display, words.displaySummary, 'settings-display'),
-          ],
-          {corner: 28}
-        ),
+        prefSection(null, top.map(row), {corner: 28}),
         ...toolkit.settings.map(({title, rows}) =>
           prefSection(title ?? null, rows.map(row), {corner: 28})
         ),
-        prefSection(
-          null,
-          [
-            page(words.privacy, words.privacySummary, 'settings-privacy'),
-            page(words.advanced, words.advancedSummary, 'settings-advanced'),
-            page(words.about, words.aboutSummary, 'settings-about'),
-          ],
-          {corner: 28}
-        ),
+        prefSection(null, bottom.map(row), {corner: 28}),
       ];
-      const found = needle
-        ? searchIndex(toolkit).filter(({title, summary}) =>
-            `${title} ${summary ?? ''}`.toLowerCase().includes(needle)
-          )
-        : [];
+      const found = searchIndex(toolkit).filter(({text}) =>
+        terms.every((word) => text.toLowerCase().includes(word))
+      );
       return {
         menu: [
           {
@@ -180,9 +230,15 @@ export const settingsScreen = (toolkit: Toolkit) => {
                 : nothing
             }
           </md-outlined-text-field>`,
-          needle
+          terms.length
             ? found.length
-              ? prefSection(null, found.map(row), {corner: 28})
+              ? prefSection(
+                  null,
+                  found.map(({row: result}) => row(result)),
+                  {
+                    corner: 28,
+                  }
+                )
               : html`<p class="mnw-settings__none t-body-large" role="status">
                   ${words.noResults}
                 </p>`

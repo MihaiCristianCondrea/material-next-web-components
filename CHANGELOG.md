@@ -11,6 +11,11 @@ Last updated: December 30, 2026.
 ### Added
 
 - A permission in App Toolkit's Permissions page opens the web page that explains it, as in the Android library. `PERMISSION_LINKS` has the pages of the permissions App Toolkit explains itself; an app's own row takes a third value, `[label, what it is for, page]`.
+- Every row of App Toolkit's settings list has its icon in a colored circle, as in the Android library. An app's own row takes an `icon`, and so does `linkPref()`.
+
+### Changed
+
+- The settings search finds the settings list's own rows and shows them with their icons. A row of a page shows the page it is on, and a search of several words finds rows that have all of them, in any order.
 
 ---
 

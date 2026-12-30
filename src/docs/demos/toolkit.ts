@@ -56,8 +56,20 @@ const TOOLKIT = defineToolkit({
   settings: [
     {
       rows: [
-        {title: 'Notes', summary: 'Order, size and what a tap does'},
-        {title: 'Focus timer', summary: 'Session length and its sound'},
+        {
+          title: 'Notes',
+          summary: 'Order, size and what a tap does',
+          icon: {
+            name: 'sticky_note_2',
+            color: '#0b5723',
+            container: '#c4efc9',
+          },
+        },
+        {
+          title: 'Focus timer',
+          summary: 'Session length and its sound',
+          icon: {name: 'timer', color: '#7a2e0e', container: '#ffdbcc'},
+        },
       ],
     },
   ],

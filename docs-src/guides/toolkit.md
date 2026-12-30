@@ -86,7 +86,7 @@ Only `app`, `version` and `palettes` are required. The rest has App Toolkit's ow
 | `palettes`      | `defaultPalette` is used when dynamic colours are off, `wallpaperPalette` stands for the wallpaper's colours, `shipped` lists the palettes to pick from.                                                                |
 | `questions`     | Help's `[question, answer]` pairs. Three show until Show more.                                                                                                                                                          |
 | `changelog`     | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
-| `settings`      | The app's own sections, `{title?, rows}`, between Display and Security & privacy. A row has a `title`, a `summary?` and the `screen?` it opens.                                                                         |
+| `settings`      | The app's own sections, `{title?, rows}`, between Display and Security & privacy. A row has a `title`, a `summary?`, the `screen?` it opens and an `icon?` in a circle: `{name, color?, container?}`.                   |
 | `onboarding`    | The pages in order: `'style'`, `'diagnostics'` and `'ready'` are App Toolkit's, `{name, icon, title, text}` is a page with an icon and a sentence, `{name, render(page)}` draws its own. `false` leaves onboarding out. |
 | `permissions`   | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for, page]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`. A row with a page opens it.          |
 | `strings`       | The words to replace, by page: `{help: {title: 'Help center'}}`. `TOOLKIT_STRINGS` lists them all.                                                                                                                      |
@@ -195,27 +195,27 @@ The screens move with the library's [motion](../motion/): `entrance()` is App To
 
 ### Templates
 
-| Export                                                                             |                                                                                                     |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `symbol(name, options?)`                                                           | A Material Symbol.                                                                                  |
-| `generalButton(label, options?)`                                                   | A Material button: `filled`, `tonal`, `outlined` or `text`, with an icon before or after the label. |
-| `customSwitch(options)`                                                            | A switch whose thumb carries an icon.                                                               |
-| `segmentedButtons(options)`                                                        | Outlined segments for one choice.                                                                   |
-| `radioKeys(event)`                                                                 | The arrow keys of a `radiogroup`, as its `keydown` listener.                                        |
-| `radioMark(selected)`, `checkboxMark(checked)`                                     | The marks alone, for a row that is itself the control.                                              |
-| `groupedList(rows)`                                                                | Rows close together, with large corners at the ends of the group.                                   |
-| `wavyDivider()`                                                                    | A wavy line between sections.                                                                       |
-| `settingsList(sections)`, `prefSection(title, rows)`                               | A page of preferences, and one titled group.                                                        |
-| `linkPref`, `switchPref`, `switchLinkPref`, `infoPref`, `choicePref`, `sliderPref` | The preference rows. Each takes `title`, `summary?` and its own value and listener.                 |
-| `switchCard(options)`, `infoMessage(text, options?)`, `radioRows(options)`         | A page's main switch, its explanation, and a list to pick one value from.                           |
-| `loadingState(text?)`, `messageState(options)`                                     | Loading, and nothing to show or an error with its action.                                           |
-| `screenState(phase, options)`, `phasePresets(phases)`                              | Draws `ready`, `loading`, `empty` or `error`, and the inspector's presets for them.                 |
-| `loadingIndicator(options?)`                                                       | [`<mnw-loading-indicator>`](../../examples/loading-indicator/), at a `size` in dp.                  |
-| `alertDialog(options)`, `choiceDialog(options)`                                    | Overlays for `previewScreen()`: a dialog, and one with a list to pick from.                         |
-| `consentDialog(state, toolkit, options?)`, `changelogSheet(state, toolkit, close)` | The privacy choices and the changelog, as overlays.                                                 |
-| `themeModePicker(state, toolkit)`, `palettePicker(state, toolkit)`                 | The theme page's pickers.                                                                           |
-| `themeCard(options)`, `paletteSwatch(options)`, `paletteIllustration()`            | **Building blocks.** What the pickers are made of.                                                  |
-| `installToolkitStyles()`                                                           | **Building block.** Adds the stylesheet; importing the module calls it.                             |
+| Export                                                                             |                                                                                                                      |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `symbol(name, options?)`                                                           | A Material Symbol.                                                                                                   |
+| `generalButton(label, options?)`                                                   | A Material button: `filled`, `tonal`, `outlined` or `text`, with an icon before or after the label.                  |
+| `customSwitch(options)`                                                            | A switch whose thumb carries an icon.                                                                                |
+| `segmentedButtons(options)`                                                        | Outlined segments for one choice.                                                                                    |
+| `radioKeys(event)`                                                                 | The arrow keys of a `radiogroup`, as its `keydown` listener.                                                         |
+| `radioMark(selected)`, `checkboxMark(checked)`                                     | The marks alone, for a row that is itself the control.                                                               |
+| `groupedList(rows)`                                                                | Rows close together, with large corners at the ends of the group.                                                    |
+| `wavyDivider()`                                                                    | A wavy line between sections.                                                                                        |
+| `settingsList(sections)`, `prefSection(title, rows)`                               | A page of preferences, and one titled group.                                                                         |
+| `linkPref`, `switchPref`, `switchLinkPref`, `infoPref`, `choicePref`, `sliderPref` | The preference rows. Each takes `title`, `summary?` and its own value and listener. `linkPref` also takes an `icon`. |
+| `switchCard(options)`, `infoMessage(text, options?)`, `radioRows(options)`         | A page's main switch, its explanation, and a list to pick one value from.                                            |
+| `loadingState(text?)`, `messageState(options)`                                     | Loading, and nothing to show or an error with its action.                                                            |
+| `screenState(phase, options)`, `phasePresets(phases)`                              | Draws `ready`, `loading`, `empty` or `error`, and the inspector's presets for them.                                  |
+| `loadingIndicator(options?)`                                                       | [`<mnw-loading-indicator>`](../../examples/loading-indicator/), at a `size` in dp.                                   |
+| `alertDialog(options)`, `choiceDialog(options)`                                    | Overlays for `previewScreen()`: a dialog, and one with a list to pick from.                                          |
+| `consentDialog(state, toolkit, options?)`, `changelogSheet(state, toolkit, close)` | The privacy choices and the changelog, as overlays.                                                                  |
+| `themeModePicker(state, toolkit)`, `palettePicker(state, toolkit)`                 | The theme page's pickers.                                                                                            |
+| `themeCard(options)`, `paletteSwatch(options)`, `paletteIllustration()`            | **Building blocks.** What the pickers are made of.                                                                   |
+| `installToolkitStyles()`                                                           | **Building block.** Adds the stylesheet; importing the module calls it.                                              |
 
 ### Motion
 

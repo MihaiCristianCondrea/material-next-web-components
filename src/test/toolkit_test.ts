@@ -86,7 +86,16 @@ const TOOLKIT = defineToolkit({
   changelog: CHANGELOG,
   questions: [1, 2, 3, 4].map((n) => [`Question ${n}`, `Answer ${n}`] as const),
   settings: [
-    {rows: [{title: 'Cleaning', summary: 'What it removes', screen: 'home'}]},
+    {
+      rows: [
+        {
+          title: 'Cleaning',
+          summary: 'What it removes',
+          icon: {name: 'cleaning_services', color: '#0b5723'},
+          screen: 'home',
+        },
+      ],
+    },
   ],
   onboarding: [
     {name: 'Welcome', icon: 'home', title: 'Welcome', text: 'Hello.'},
@@ -507,6 +516,40 @@ suite('defineToolkit', () => {
     host.go('home');
     await screen().updateComplete;
     assert.isTrue(screen().hideNavigationLabels);
+  });
+
+  test('every row of the settings list has its icon in a circle', async () => {
+    open('settings');
+    await screen().updateComplete;
+    const icons = [...root.querySelectorAll<HTMLElement>('.mnw-pref__icon')];
+    assert.deepEqual(
+      icons.map((icon) => icon.textContent!.trim()),
+      [
+        'notifications',
+        'palette',
+        'cleaning_services',
+        'security',
+        'build',
+        'info',
+      ]
+    );
+    assert.equal(getComputedStyle(icons[0]).color, 'rgb(141, 1, 84)');
+    assert.equal(
+      getComputedStyle(icons[0]).backgroundColor,
+      'rgb(255, 216, 239)'
+    );
+    assert.equal(getComputedStyle(icons[2]).color, 'rgb(11, 87, 35)');
+  });
+
+  test('search shows the list’s rows as they are, and the page of any other row', async () => {
+    open('settings', {query: 'advanced'});
+    await screen().updateComplete;
+    const [list, page] = root.querySelectorAll('.mnw-pref');
+    assert.exists(list.querySelector('.mnw-pref__icon'));
+    assert.include(list.textContent!, 'Explore more advanced settings');
+    assert.notExists(page.querySelector('.mnw-pref__icon'));
+    assert.include(page.textContent!, 'Bug report');
+    assert.include(page.textContent!, 'Advanced');
   });
 
   test('search looks through every page, the app’s own rows too', async () => {
