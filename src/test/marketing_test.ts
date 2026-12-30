@@ -484,6 +484,45 @@ suite('marketing hub', () => {
     }
   });
 
+  test('a view transition the browser does not begin is skipped, and none outlives the hub', async () => {
+    const start = location.href;
+    const nativeStart = document.startViewTransition;
+    let begin = () => {};
+    let skipped = 0;
+    document.startViewTransition = ((update: () => void) => {
+      begin = update;
+      return {
+        ready: new Promise(() => {}),
+        skipTransition: () => {
+          skipped++;
+          update();
+        },
+      };
+    }) as unknown as typeof document.startViewTransition;
+    const root = await fixture<HTMLDivElement>(html`<div></div>`);
+    const hub = mountMarketingHub({
+      product: {id: 'hub-stalled-test', name: 'Hub test', icon: ''},
+      screens: [screen('a')],
+      root,
+      store: {load: () => DEFAULT_PREVIEW_SETTINGS, save: () => {}},
+    });
+    try {
+      hub.go(`${location.pathname}?id=a`);
+      assert.equal(hub.page(), 'gallery');
+      await until(() => hub.page() === 'prototype');
+      assert.equal(skipped, 1);
+      hub.go(`${location.pathname}?id=a&theme=dark`);
+      hub.destroy();
+      const {childElementCount} = root;
+      begin();
+      assert.equal(root.childElementCount, childElementCount);
+    } finally {
+      hub.destroy();
+      document.startViewTransition = nativeStart;
+      history.replaceState(null, '', start);
+    }
+  });
+
   test('rapid navigation replaces a view transition without an unhandled rejection', async () => {
     if (!document.startViewTransition) return;
     const start = location.href;

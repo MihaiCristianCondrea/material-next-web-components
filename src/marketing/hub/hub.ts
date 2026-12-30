@@ -34,6 +34,9 @@ export interface MarketingHubHandle {
   destroy(): void;
 }
 
+/** How long a busy browser may take to begin a view transition before the page changes without one. */
+const TRANSITION_PATIENCE_MS = 400;
+
 const isPrototype = (url: URL) => url.searchParams.has('id');
 
 /**
@@ -53,6 +56,7 @@ export const mountMarketingHub = ({
   let current: GalleryHandle | PrototypeHandle | undefined;
   let page: 'gallery' | 'prototype' = 'gallery';
   let galleryScroll = 0;
+  let destroyed = false;
   const hubPath = () => location.pathname;
   const galleryTitle = document.title;
   // The hub puts the gallery back where it was itself.
@@ -60,6 +64,8 @@ export const mountMarketingHub = ({
   history.scrollRestoration = 'manual';
 
   const show = () => {
+    // A transition can begin after the hub is gone.
+    if (destroyed) return;
     const next = isPrototype(new URL(location.href)) ? 'prototype' : 'gallery';
     if (page === 'gallery' && current) galleryScroll = scrollY;
     current?.destroy();
@@ -95,7 +101,14 @@ export const mountMarketingHub = ({
     const start = document.startViewTransition;
     // A hidden page has nothing to animate, and its transition would wait.
     if (start && document.visibilityState === 'visible') {
-      const transition = start.call(document, show);
+      const late = setTimeout(
+        () => transition.skipTransition(),
+        TRANSITION_PATIENCE_MS
+      );
+      const transition = start.call(document, () => {
+        clearTimeout(late);
+        show();
+      });
       // A later navigation can skip this animation while its DOM update still succeeds.
       // Only animation readiness is optional; callback failures remain observable.
       void transition.ready.catch(() => {});
@@ -155,6 +168,7 @@ export const mountMarketingHub = ({
     page: () => page,
     go,
     destroy() {
+      destroyed = true;
       removeEventListener('popstate', swap);
       root.removeEventListener('click', onClick);
       current?.destroy();

@@ -28,6 +28,7 @@ Last updated: December 30, 2026.
 
 ### Fixed
 
+- Opening a screen or going back to the gallery no longer waits for a view transition that a busy browser is slow to begin, and a hub that is destroyed meanwhile stays gone.
 - A choice whose value is empty shows as none in the prototype panel, instead of a chip without a name.
 - A code block with long lines scrolls with the keyboard.
 - An icon from Material Symbols Rounded falls back to Outlined when a page loads only that font.
