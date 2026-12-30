@@ -33,11 +33,27 @@ export type ToolkitScreen = (typeof TOOLKIT_SCREENS)[number];
 /** The permissions App Toolkit has words for (`PermissionSettingsMappers.kt`). */
 export type KnownPermission = keyof ToolkitStrings['permissions']['known'];
 
+const reference =
+  'https://developer.android.com/reference/android/Manifest.permission#';
+
+/** The page each of those permissions opens (`PermissionLinkConstants.kt`). */
+export const PERMISSION_LINKS: Readonly<Record<KnownPermission, string>> = {
+  ACCESS_NETWORK_STATE: `${reference}ACCESS_NETWORK_STATE`,
+  AD_ID:
+    'https://support.google.com/googleplay/android-developer/answer/6048248',
+  BILLING: 'https://developer.android.com/google/play/billing',
+  CHECK_LICENSE: 'https://developer.android.com/google/play/licensing',
+  FOREGROUND_SERVICE: `${reference}FOREGROUND_SERVICE`,
+  INTERNET: `${reference}INTERNET`,
+  POST_NOTIFICATIONS: `${reference}POST_NOTIFICATIONS`,
+  WAKE_LOCK: `${reference}WAKE_LOCK`,
+};
+
 export interface PermissionGroup {
   /** App Toolkit's own groups are `Normal`, `Runtime` and `Other permissions` (`TOOLKIT_STRINGS.permissions`). */
   title: string;
   rows: ReadonlyArray<
-    KnownPermission | readonly [label: string, summary: string]
+    KnownPermission | readonly [label: string, summary: string, href?: string]
   >;
 }
 
@@ -91,8 +107,9 @@ export interface ToolkitConfig {
   /** The app's `CHANGELOG.md`, or its releases. Without one there is no Updates entry. */
   changelog?: string | readonly ChangelogRelease[];
   /**
-   * What the app's manifest requests, in titled groups. A row is `[label, what it is for]`, or the name of a
-   * permission App Toolkit explains itself, such as `INTERNET` (`TOOLKIT_STRINGS.permissions.known`).
+   * What the app's manifest requests, in titled groups. A row is `[label, what it is for, page]`, or the name of a
+   * permission App Toolkit explains itself, such as `INTERNET` (`TOOLKIT_STRINGS.permissions.known`). A row opens its
+   * page; without one it is only text.
    */
   permissions?: readonly PermissionGroup[];
   /** The app's own settings, between Display and Security & privacy. */

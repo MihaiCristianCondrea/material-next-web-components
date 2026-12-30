@@ -6,6 +6,16 @@ Last updated: December 30, 2026.
 
 # December 30, 2026
 
+**Version:** `0.3.1`
+
+### Added
+
+- A permission in App Toolkit's Permissions page opens the web page that explains it, as in the Android library. `PERMISSION_LINKS` has the pages of the permissions App Toolkit explains itself; an app's own row takes a third value, `[label, what it is for, page]`.
+
+---
+
+# December 30, 2026
+
 **Version:** `0.3.0`
 
 ### Added

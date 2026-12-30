@@ -490,6 +490,17 @@ suite('defineToolkit', () => {
     assert.include(special.textContent!, 'Takes photos');
   });
 
+  test('a permission opens the page that explains it, and one without a page is only text', () => {
+    open('settings-permissions');
+    const page = (title: string) =>
+      row(title).closest<HTMLAnchorElement>('a')?.href;
+    assert.equal(
+      page('[WAKE_LOCK]'),
+      'https://developer.android.com/reference/android/Manifest.permission#WAKE_LOCK'
+    );
+    assert.isUndefined(page('Takes photos'));
+  });
+
   test('hiding the labels reaches the navigation bar', async () => {
     open('settings-display');
     await click('Show labels on bottom bar');

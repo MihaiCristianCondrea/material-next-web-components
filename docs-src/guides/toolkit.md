@@ -88,7 +88,7 @@ Only `app`, `version` and `palettes` are required. The rest has App Toolkit's ow
 | `changelog`     | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
 | `settings`      | The app's own sections, `{title?, rows}`, between Display and Security & privacy. A row has a `title`, a `summary?` and the `screen?` it opens.                                                                         |
 | `onboarding`    | The pages in order: `'style'`, `'diagnostics'` and `'ready'` are App Toolkit's, `{name, icon, title, text}` is a page with an icon and a sentence, `{name, render(page)}` draws its own. `false` leaves onboarding out. |
-| `permissions`   | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`.                                            |
+| `permissions`   | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for, page]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`. A row with a page opens it.          |
 | `strings`       | The words to replace, by page: `{help: {title: 'Help center'}}`. `TOOLKIT_STRINGS` lists them all.                                                                                                                      |
 | `links`         | Web pages the rows open: `privacy`, `terms`, `conduct`, `notices`, `license`, `issues`, `store`, `beta`, `request`, `consent`, `provider`, `ads`. A row without a page is marked as not part of the preview.            |
 | `omit`          | Ids of screens the app draws itself. Register your own under the same id and the entries open it.                                                                                                                       |
@@ -185,6 +185,7 @@ The screens move with the library's [motion](../motion/): `entrance()` is App To
 | `toolkitPage(page)`                                   | **Building block.** One more page in the settings' style: a large title that collapses, and Back. |
 | `TOOLKIT_SCREENS`                                     | The screens' ids.                                                                                 |
 | `TOOLKIT_STRINGS`, `toolkitStrings(overrides?)`       | Every word, by page, and a copy with some replaced.                                               |
+| `PERMISSION_LINKS`                                    | The web page each permission App Toolkit explains itself opens.                                   |
 | `parseChangelog(markdown): ChangelogRelease[]`        | A changelog's releases. A heading without a version, such as Unreleased, is left out.             |
 | `settingsOf`, `saveSettings`, `sessionOf(state)`      | The settings, as above, and the session they are kept in.                                         |
 | `DEFAULT_SETTINGS`, `CONSENTS`                        | What a new install has, and the consent types in their order.                                     |

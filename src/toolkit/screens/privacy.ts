@@ -8,7 +8,11 @@
 import {html} from 'lit';
 import {settingsOf} from '../domain/settings.js';
 import {goer, saveSettings, setter} from '../domain/state.js';
-import type {Toolkit, ToolkitLink} from '../domain/toolkit.js';
+import {
+  PERMISSION_LINKS,
+  type Toolkit,
+  type ToolkitLink,
+} from '../domain/toolkit.js';
 import {consentDialog} from '../ui/consent-dialog.js';
 import {
   infoMessage,
@@ -80,9 +84,13 @@ export const permissionsScreen = (toolkit: Toolkit) => {
               prefSection(
                 group,
                 rows.map((row) => {
-                  const [title, summary] =
-                    typeof row === 'string' ? words.known[row] : row;
-                  return infoPref({title, summary});
+                  const [title, summary, href] =
+                    typeof row === 'string'
+                      ? [...words.known[row], PERMISSION_LINKS[row]]
+                      : row;
+                  return href
+                    ? linkPref({title, summary, href})
+                    : infoPref({title, summary});
                 })
               )
             )
