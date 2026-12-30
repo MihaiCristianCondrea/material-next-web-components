@@ -12,6 +12,7 @@ Last updated: December 30, 2026.
 
 - App Toolkit screens in `toolkit.js`. `defineToolkit()` makes onboarding, settings with their pages, help, support and the changelog sheet for an app's marketing previews, and the drawer and menu entries that open them. An app gives its version, palettes, questions and changelog, adds its own settings rows and onboarding pages, and can replace any word.
 - The parts those screens are built from, for the app's own: preference rows, buttons, switches, segmented buttons, dialogs, the theme and palette pickers, and the loading, empty and error states, with `phasePresets()` to review them.
+- `mnw-android-content` writes an app's help questions, changelog and other strings as a module, so previews use the app's own words.
 - App Toolkit's motion: `entrance()` fades and lifts components in one after another when a screen opens, and Compose's springs are CSS easings in three tempos.
 - `<mnw-pager>`, `<mnw-page-indicator>` and `<mnw-confetti>`.
 - Back in a preview returns to the screen that opened this one, as it was left. `ScreenHost` has `open()`, `returnTo()` and `back()`, and a screen gets `back()`.
@@ -28,7 +29,8 @@ Last updated: December 30, 2026.
 
 ### Fixed
 
-- Opening a screen or going back to the gallery no longer waits for a view transition that a busy browser is slow to begin, and a hub that is destroyed meanwhile stays gone.
+- The 3D phone starts in the background: the page freezes for less than half as long the first time a device frame shows it.
+- A marketing hub that is destroyed during a view transition stays gone.
 - A choice whose value is empty shows as none in the prototype panel, instead of a chip without a name.
 - A code block with long lines scrolls with the keyboard.
 - An icon from Material Symbols Rounded falls back to Outlined when a page loads only that font.

@@ -185,6 +185,7 @@
     "url": "https://github.com/MihaiCristianCondrea/material-next-web-components/issues"
   },
   "bin": {
+    "mnw-android-content": "bin/mnw-android-content.mjs",
     "mnw-marketing-assets": "bin/mnw-marketing-assets.mjs"
   },
   "sideEffects": [

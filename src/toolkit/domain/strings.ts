@@ -3,6 +3,42 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+/** The permissions App Toolkit explains itself: the row's title and what it is for. */
+const KNOWN_PERMISSIONS = {
+  ACCESS_NETWORK_STATE: [
+    'Access network state [ACCESS_NETWORK_STATE]',
+    'Allows the app to check network connectivity and retrieve information about Wi-Fi, including enabled status and connected Wi-Fi device names.',
+  ],
+  AD_ID: [
+    'Ad id [AD_ID]',
+    "Allows the app to retrieve and use the advertising identifier associated with the user's device, providing personalized ads, measuring ad effectiveness, and showing ads on Android 13 or later devices.",
+  ],
+  BILLING: [
+    'Billing [BILLING]',
+    'Allows the app to use the Google Play Billing Library to handle in-app purchases and donations.',
+  ],
+  CHECK_LICENSE: [
+    'Check license [CHECK_LICENSE]',
+    'Allows the app to verify its compliance with the license agreement and enforce licensing terms to protect intellectual property.',
+  ],
+  FOREGROUND_SERVICE: [
+    'Foreground service [FOREGROUND_SERVICE]',
+    'Allows the app to create and use services that run in the foreground, giving them priority over other background processes and improving performance and reliability.',
+  ],
+  INTERNET: [
+    'Internet [INTERNET]',
+    'Allows the app to establish an internet connection to send error reports or check for updates.',
+  ],
+  POST_NOTIFICATIONS: [
+    'Post notifications [POST_NOTIFICATIONS]',
+    'Allows the app to display notifications on the devices with Android 13 or later.',
+  ],
+  WAKE_LOCK: [
+    'Keep device awake [WAKE_LOCK]',
+    'Allows the app to prevent the device from going to sleep, such as screen dimming or processor sleeping, during critical operations to ensure they complete without interruption. This is used sparingly to conserve battery.',
+  ],
+} satisfies Record<string, readonly [label: string, summary: string]>;
+
 /**
  * Every word App Toolkit's own screens say, as its English string resources have them. An app replaces the ones it
  * overrides in Kotlin. `{version}` is filled in.
@@ -112,6 +148,7 @@ export const TOOLKIT_STRINGS = {
     runtime: 'Runtime',
     other: 'Other permissions',
     empty: 'No permissions requested.',
+    known: KNOWN_PERMISSIONS,
   },
   ads: {
     reduce: 'Reduce ads',

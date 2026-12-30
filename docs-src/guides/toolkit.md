@@ -25,7 +25,7 @@ The screens work: a theme or palette picked in Settings recolours the preview an
 Declare the toolkit beside the app's identity, give the shell its entries, and add its screens to the app's:
 
 ```js
-import changelog from '../../../CHANGELOG.md?raw';
+import {CHANGELOG, QUESTIONS} from './android-content.js';
 import {defineProductIdentity} from 'material-next-web-components/marketing.js';
 import {defineToolkit} from 'material-next-web-components/toolkit.js';
 
@@ -37,8 +37,9 @@ export const TOOLKIT = defineToolkit({
     wallpaperPalette: 'android',
     shipped: ['green', 'blue', 'christmas'],
   },
-  changelog,
-  questions: [['Is it free?', 'Yes, with ads.']],
+  changelog: CHANGELOG,
+  questions: QUESTIONS,
+  permissions: [{title: 'Normal', rows: ['INTERNET', 'AD_ID']}],
 });
 
 export const IDENTITY = defineProductIdentity({
@@ -64,6 +65,16 @@ mountMarketingHub({
 
 Importing the module adds its stylesheet to the page, in the cascade layer `mnw-toolkit`, so any rule of the app's own wins without `!important`. The colours are the Material roles the app's palettes already set. Include `secondary`, `tertiary`, `surface-container-lowest` and the error roles, which the previews, the switches and the error state use.
 
+### Words from the Android app
+
+The questions and the changelog are already in the app. `mnw-android-content` writes them as a module, so the preview says what the app says:
+
+```json
+"content": "mnw-android-content --out src/config/android-content.js --changelog ../../CHANGELOG.md --questions ../../feature/faq/src/main/res/values/strings.xml"
+```
+
+It exports `CHANGELOG` and `QUESTIONS`, read from the app's `question_<n>` and `summary_preference_faq_<n>` strings. `--strings <strings.xml>`, as often as needed, adds `STRINGS` with every string by name, for permission rows and the app's own settings. With `--check` it writes nothing and fails when the module is out of date.
+
 ## What an app sets
 
 Only `app`, `version` and `palettes` are required. The rest has App Toolkit's own default.
@@ -77,7 +88,7 @@ Only `app`, `version` and `palettes` are required. The rest has App Toolkit's ow
 | `changelog`     | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
 | `settings`      | The app's own sections, `{title?, rows}`, between Display and Security & privacy. A row has a `title`, a `summary?` and the `screen?` it opens.                                                                         |
 | `onboarding`    | The pages in order: `'style'`, `'diagnostics'` and `'ready'` are App Toolkit's, `{name, icon, title, text}` is a page with an icon and a sentence, `{name, render(page)}` draws its own. `false` leaves onboarding out. |
-| `permissions`   | What the manifest requests: `{normal?, runtime?, other?}`, each a list of `[label, what it is for]`.                                                                                                                    |
+| `permissions`   | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`.                                            |
 | `strings`       | The words to replace, by page: `{help: {title: 'Help center'}}`. `TOOLKIT_STRINGS` lists them all.                                                                                                                      |
 | `links`         | Web pages the rows open: `privacy`, `terms`, `conduct`, `notices`, `license`, `issues`, `store`, `beta`, `request`, `consent`, `provider`, `ads`. A row without a page is marked as not part of the preview.            |
 | `omit`          | Ids of screens the app draws itself. Register your own under the same id and the entries open it.                                                                                                                       |

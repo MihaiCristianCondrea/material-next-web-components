@@ -68,23 +68,22 @@ export const privacyScreen = (toolkit: Toolkit) => {
 
 export const permissionsScreen = (toolkit: Toolkit) => {
   const {permissions: words, privacy} = toolkit.strings;
-  const groups = (['normal', 'runtime', 'other'] as const).filter(
-    (level) => toolkit.permissions[level]?.length
-  );
   return toolkitPage(toolkit, {
     id: 'settings-permissions',
     title: privacy.permissions,
     description: 'What the app asks Android for, and why.',
     parent: 'settings-privacy',
     render: () => ({
-      content: groups.length
+      content: toolkit.permissions.length
         ? settingsList(
-            groups.map((level) =>
+            toolkit.permissions.map(({title: group, rows}) =>
               prefSection(
-                words[level],
-                toolkit.permissions[level]!.map(([title, summary]) =>
-                  infoPref({title, summary})
-                )
+                group,
+                rows.map((row) => {
+                  const [title, summary] =
+                    typeof row === 'string' ? words.known[row] : row;
+                  return infoPref({title, summary});
+                })
               )
             )
           )

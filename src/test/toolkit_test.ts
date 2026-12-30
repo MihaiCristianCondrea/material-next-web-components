@@ -38,13 +38,7 @@ import {
   toggled,
   toolkitStrings,
 } from '../toolkit/index.js';
-
-const until = async (check: () => boolean, message = '', timeout = 3000) => {
-  const end = performance.now() + timeout;
-  while (!check() && performance.now() < end)
-    await new Promise((r) => setTimeout(r, 16));
-  assert.isTrue(check(), message);
-};
+import {until} from './until.js';
 
 const CHANGELOG = `# Changelog
 
@@ -98,6 +92,10 @@ const TOOLKIT = defineToolkit({
     'style',
     'diagnostics',
     'ready',
+  ],
+  permissions: [
+    {title: 'Normal', rows: ['INTERNET', 'WAKE_LOCK']},
+    {title: 'Special', rows: [['Camera', 'Takes photos']]},
   ],
   strings: {help: {title: 'Help center'}},
 });
@@ -489,6 +487,13 @@ suite('defineToolkit', () => {
     host.go('home');
     assert.equal(mount.dataset.theme, 'dark');
     assert.equal(mount.dataset.palette, 'green');
+  });
+
+  test('permissions keep the app’s groups, with App Toolkit’s words for those it knows', () => {
+    open('settings-permissions');
+    const [normal, special] = root.querySelectorAll('.mnw-pref-section');
+    assert.include(normal.textContent!, 'Keep device awake [WAKE_LOCK]');
+    assert.include(special.textContent!, 'Takes photos');
   });
 
   test('hiding the labels reaches the navigation bar', async () => {

@@ -30,6 +30,17 @@ export const TOOLKIT_SCREENS = [
 
 export type ToolkitScreen = (typeof TOOLKIT_SCREENS)[number];
 
+/** The permissions App Toolkit has words for (`PermissionSettingsMappers.kt`). */
+export type KnownPermission = keyof ToolkitStrings['permissions']['known'];
+
+export interface PermissionGroup {
+  /** App Toolkit's own groups are `Normal`, `Runtime` and `Other permissions` (`TOOLKIT_STRINGS.permissions`). */
+  title: string;
+  rows: ReadonlyArray<
+    KnownPermission | readonly [label: string, summary: string]
+  >;
+}
+
 /** One row of the app's own settings, which opens one of its screens. */
 export interface AppSettingsRow {
   title: string;
@@ -79,13 +90,11 @@ export interface ToolkitConfig {
   questions?: ReadonlyArray<readonly [question: string, answer: string]>;
   /** The app's `CHANGELOG.md`, or its releases. Without one there is no Updates entry. */
   changelog?: string | readonly ChangelogRelease[];
-  /** What the app's manifest requests, by protection level: `[label, what it is for]`. */
-  permissions?: Partial<
-    Record<
-      'normal' | 'runtime' | 'other',
-      ReadonlyArray<readonly [label: string, summary: string]>
-    >
-  >;
+  /**
+   * What the app's manifest requests, in titled groups. A row is `[label, what it is for]`, or the name of a
+   * permission App Toolkit explains itself, such as `INTERNET` (`TOOLKIT_STRINGS.permissions.known`).
+   */
+  permissions?: readonly PermissionGroup[];
   /** The app's own settings, between Display and Security & privacy. */
   settings?: ReadonlyArray<{title?: string; rows: readonly AppSettingsRow[]}>;
   /** Web pages the rows open, over App Toolkit's own. A row without its link says it is not part of the preview. */
@@ -200,7 +209,7 @@ export const resolveToolkit = (
         : typeof changelog === 'string'
           ? parseChangelog(changelog)
           : changelog,
-    permissions: config.permissions ?? {},
+    permissions: config.permissions ?? [],
     settings: config.settings ?? [],
     links: {...LINKS, ...config.links},
     donations: config.donations ?? ['$1.00', '$3.00', '$5.00', '$10.00'],
