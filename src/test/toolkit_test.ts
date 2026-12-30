@@ -89,12 +89,27 @@ const TOOLKIT = defineToolkit({
     {
       rows: [
         {
+          key: 'cleaning',
           title: 'Cleaning',
           summary: 'What it removes',
-          icon: {name: 'cleaning_services', color: '#0b5723'},
           screen: 'home',
         },
       ],
+    },
+  ],
+  preferenceStyles: {
+    cleaning: {
+      icon: 'cleaning_services',
+      useIconContainer: true,
+      iconColor: '#0b5723',
+    },
+  },
+  settingsSearch: [
+    {
+      title: 'Reminders',
+      section: 'Cleaning',
+      summary: 'Every evening',
+      screen: 'home',
     },
   ],
   onboarding: [
@@ -539,6 +554,77 @@ suite('defineToolkit', () => {
       'rgb(255, 216, 239)'
     );
     assert.equal(getComputedStyle(icons[2]).color, 'rgb(11, 87, 35)');
+  });
+
+  test('an app orders the list, changes a row, restyles it and leaves others out', async () => {
+    let opened = 0;
+    const toolkit = defineToolkit({
+      app: () => APP,
+      version: '2.0.0',
+      palettes: PALETTES,
+      settings: [
+        {title: 'First', rows: ['about', {key: 'display', title: 'Look'}]},
+        {
+          rows: [
+            {
+              key: 'notifications',
+              action: () => {
+                opened++;
+              },
+            },
+            {title: 'Plain'},
+          ],
+        },
+      ],
+      preferenceStyles: {
+        about: {icon: 'help', iconColor: '#014e69'},
+        display: {icon: 'tune', useIconContainer: true},
+        notifications: {
+          icon: 'notifications',
+          useIconContainer: true,
+          iconContainerColor: '#ffffff',
+        },
+      },
+    });
+    host = new ScreenHost(root, {
+      registry: createScreenRegistry([...toolkit.screens]),
+      id: 'settings',
+      state: {},
+    });
+    await screen().updateComplete;
+    const rows = [...root.querySelectorAll<HTMLElement>('.mnw-pref')];
+    assert.deepEqual(
+      rows.map(
+        (item) => item.querySelector('.mnw-pref__copy > span')!.textContent
+      ),
+      ['About', 'Look', 'Notifications', 'Plain']
+    );
+    const [about, look, notifications, plain] = rows.map((item) =>
+      item.querySelector<HTMLElement>('.mnw-pref__icon')
+    );
+    assert.equal(getComputedStyle(about!).color, 'rgb(1, 78, 105)');
+    assert.isFalse(about!.matches('.mnw-pref__icon--contained'));
+    assert.isTrue(look!.matches('.mnw-pref__icon--contained'));
+    assert.match(
+      getComputedStyle(notifications!).color,
+      /60%|0\.6 0\.6 0\.6|153, 153, 153/,
+      'a darker shade of its circle'
+    );
+    assert.isNull(plain);
+    rows[2].click();
+    assert.equal(opened, 1);
+    assert.equal(host.screen!.id, 'settings');
+    rows[1].click();
+    assert.equal(host.screen!.id, 'settings-display');
+  });
+
+  test('search finds the rows of the app’s own pages', async () => {
+    open('settings', {query: 'evening'});
+    await screen().updateComplete;
+    const rows = root.querySelectorAll('.mnw-pref');
+    assert.lengthOf(rows, 1);
+    assert.include(rows[0].textContent!, 'Reminders');
+    assert.include(rows[0].textContent!, 'Cleaning');
   });
 
   test('search shows the list’s rows as they are, and the page of any other row', async () => {

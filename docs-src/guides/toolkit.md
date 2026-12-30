@@ -79,21 +79,23 @@ It exports `CHANGELOG` and `QUESTIONS`, read from the app's `question_<n>` and `
 
 Only `app`, `version` and `palettes` are required. The rest has App Toolkit's own default.
 
-| Option          |                                                                                                                                                                                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app`           | Returns the `PreviewApp` the screens draw themselves in.                                                                                                                                                                |
-| `version`       | The app's version name, in About and Version info. The release with this version is marked Current in the changelog.                                                                                                    |
-| `palettes`      | `defaultPalette` is used when dynamic colours are off, `wallpaperPalette` stands for the wallpaper's colours, `shipped` lists the palettes to pick from.                                                                |
-| `questions`     | Help's `[question, answer]` pairs. Three show until Show more.                                                                                                                                                          |
-| `changelog`     | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
-| `settings`      | The app's own sections, `{title?, rows}`, between Display and Security & privacy. A row has a `title`, a `summary?`, the `screen?` it opens and an `icon?` in a circle: `{name, color?, container?}`.                   |
-| `onboarding`    | The pages in order: `'style'`, `'diagnostics'` and `'ready'` are App Toolkit's, `{name, icon, title, text}` is a page with an icon and a sentence, `{name, render(page)}` draws its own. `false` leaves onboarding out. |
-| `permissions`   | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for, page]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`. A row with a page opens it.          |
-| `strings`       | The words to replace, by page: `{help: {title: 'Help center'}}`. `TOOLKIT_STRINGS` lists them all.                                                                                                                      |
-| `links`         | Web pages the rows open: `privacy`, `terms`, `conduct`, `notices`, `license`, `issues`, `store`, `beta`, `request`, `consent`, `provider`, `ads`. A row without a page is marked as not part of the preview.            |
-| `omit`          | Ids of screens the app draws itself. Register your own under the same id and the entries open it.                                                                                                                       |
-| `tempo`         | How the springs move: `'calm'`, `'standard'` or `'brisk'`, App Toolkit's three motion schemes.                                                                                                                          |
-| Everything else | `donations` (prices), `languages` (names), `device` (About's `[name, value]` rows), `toolkitVersion`.                                                                                                                   |
+| Option             |                                                                                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`              | Returns the `PreviewApp` the screens draw themselves in.                                                                                                                                                                |
+| `version`          | The app's version name, in About and Version info. The release with this version is marked Current in the changelog.                                                                                                    |
+| `palettes`         | `defaultPalette` is used when dynamic colours are off, `wallpaperPalette` stands for the wallpaper's colours, `shipped` lists the palettes to pick from.                                                                |
+| `questions`        | Help's `[question, answer]` pairs. Three show until Show more.                                                                                                                                                          |
+| `changelog`        | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
+| `settings`         | The settings list, in groups: `{title?, rows}`. See [The settings list](#the-settings-list).                                                                                                                            |
+| `preferenceStyles` | The icon and colours of the list's rows, by key.                                                                                                                                                                        |
+| `settingsSearch`   | Rows of the app's own settings pages the search finds: `{title, section, summary?, screen}`.                                                                                                                            |
+| `onboarding`       | The pages in order: `'style'`, `'diagnostics'` and `'ready'` are App Toolkit's, `{name, icon, title, text}` is a page with an icon and a sentence, `{name, render(page)}` draws its own. `false` leaves onboarding out. |
+| `permissions`      | What the manifest requests, in groups: `[{title, rows}]`. A row is `[label, what it is for, page]`, or the name of a permission App Toolkit explains itself, such as `'INTERNET'`. A row with a page opens it.          |
+| `strings`          | The words to replace, by page: `{help: {title: 'Help center'}}`. `TOOLKIT_STRINGS` lists them all.                                                                                                                      |
+| `links`            | Web pages the rows open: `privacy`, `terms`, `conduct`, `notices`, `license`, `issues`, `store`, `beta`, `request`, `consent`, `provider`, `ads`. A row without a page is marked as not part of the preview.            |
+| `omit`             | Ids of screens the app draws itself. Register your own under the same id and the entries open it.                                                                                                                       |
+| `tempo`            | How the springs move: `'calm'`, `'standard'` or `'brisk'`, App Toolkit's three motion schemes.                                                                                                                          |
+| Everything else    | `donations` (prices), `languages` (names), `device` (About's `[name, value]` rows), `toolkitVersion`.                                                                                                                   |
 
 The result has `screens`, and the shell's `footer`, `overflow` and `overlays`.
 
@@ -115,6 +117,36 @@ The result has `screens`, and the shell's `footer`, `overflow` and `overlays`.
 | `support`              | Donations and ads                                                     |
 
 The changelog is an overlay of the app, not a screen: Updates opens it over whatever is showing, as the app does.
+
+## The settings list
+
+An app sets up the list as it does on Android, with a catalogue and a map of styles:
+
+```js
+defineToolkit({
+  // …
+  settings: [
+    {rows: ['notifications', 'display']},
+    {
+      title: 'Notes',
+      rows: [{key: 'notes', title: 'Notes', screen: 'notes-settings'}],
+    },
+    {rows: ['privacy', {key: 'about', summary: 'Version and licences'}]},
+  ],
+  preferenceStyles: {
+    notes: {
+      icon: 'sticky_note_2',
+      useIconContainer: true,
+      iconColor: '#0b5723',
+      iconContainerColor: '#c4efc9',
+    },
+  },
+});
+```
+
+- A row is one of App Toolkit's by key (`notifications`, `display`, `privacy`, `advanced`, `about`), that row with something changed, or your own: `{key?, title, summary?, screen?, action?}`. An `action` runs first, and the screen opens only when it returns `false`.
+- Groups with only your own rows go between Display and Security & privacy, so an app that adds one row lists nothing else. Once a group names one of App Toolkit's rows, your groups are the whole list.
+- App Toolkit's rows have their icons already. A style replaces the whole style of its row, so `{}` takes the icon away. Without `iconColor`, the icon is a darker shade of its circle.
 
 ## Settings and the preview's look
 
@@ -178,44 +210,46 @@ The screens move with the library's [motion](../motion/): `entrance()` is App To
 
 ### Screens and settings
 
-| Export                                                |                                                                                                   |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `defineToolkit(options): DefinedToolkit`              | The screens and the shell's entries, as above.                                                    |
-| `resolveToolkit(config, app): Toolkit`                | **Building block.** The options with the defaults filled in, which the parts below take.          |
-| `toolkitPage(page)`                                   | **Building block.** One more page in the settings' style: a large title that collapses, and Back. |
-| `TOOLKIT_SCREENS`                                     | The screens' ids.                                                                                 |
-| `TOOLKIT_STRINGS`, `toolkitStrings(overrides?)`       | Every word, by page, and a copy with some replaced.                                               |
-| `PERMISSION_LINKS`                                    | The web page each permission App Toolkit explains itself opens.                                   |
-| `parseChangelog(markdown): ChangelogRelease[]`        | A changelog's releases. A heading without a version, such as Unreleased, is left out.             |
-| `settingsOf`, `saveSettings`, `sessionOf(state)`      | The settings, as above, and the session they are kept in.                                         |
-| `DEFAULT_SETTINGS`, `CONSENTS`                        | What a new install has, and the consent types in their order.                                     |
-| `appearanceOf(settings, palettes)`                    | **Building block.** The look the settings ask for.                                                |
-| `setter(state, patch)`, `goer(state, screen, patch?)` | Listeners that set state or open a screen.                                                        |
-| `toggled(list, value)`                                | The list without the value, or with it.                                                           |
+| Export                                                       |                                                                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `defineToolkit(options): DefinedToolkit`                     | The screens and the shell's entries, as above.                                                    |
+| `resolveToolkit(config, app): Toolkit`                       | **Building block.** The options with the defaults filled in, which the parts below take.          |
+| `toolkitPage(page)`                                          | **Building block.** One more page in the settings' style: a large title that collapses, and Back. |
+| `settingsCatalog(toolkit)`, `searchSettings(toolkit, query)` | **Building block.** The settings list's groups with their styles, and the rows a search finds.    |
+| `TOOLKIT_SETTINGS`                                           | The keys of App Toolkit's own settings rows.                                                      |
+| `TOOLKIT_SCREENS`                                            | The screens' ids.                                                                                 |
+| `TOOLKIT_STRINGS`, `toolkitStrings(overrides?)`              | Every word, by page, and a copy with some replaced.                                               |
+| `PERMISSION_LINKS`                                           | The web page each permission App Toolkit explains itself opens.                                   |
+| `parseChangelog(markdown): ChangelogRelease[]`               | A changelog's releases. A heading without a version, such as Unreleased, is left out.             |
+| `settingsOf`, `saveSettings`, `sessionOf(state)`             | The settings, as above, and the session they are kept in.                                         |
+| `DEFAULT_SETTINGS`, `CONSENTS`                               | What a new install has, and the consent types in their order.                                     |
+| `appearanceOf(settings, palettes)`                           | **Building block.** The look the settings ask for.                                                |
+| `setter(state, patch)`, `goer(state, screen, patch?)`        | Listeners that set state or open a screen.                                                        |
+| `toggled(list, value)`                                       | The list without the value, or with it.                                                           |
 
 ### Templates
 
-| Export                                                                             |                                                                                                                      |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `symbol(name, options?)`                                                           | A Material Symbol.                                                                                                   |
-| `generalButton(label, options?)`                                                   | A Material button: `filled`, `tonal`, `outlined` or `text`, with an icon before or after the label.                  |
-| `customSwitch(options)`                                                            | A switch whose thumb carries an icon.                                                                                |
-| `segmentedButtons(options)`                                                        | Outlined segments for one choice.                                                                                    |
-| `radioKeys(event)`                                                                 | The arrow keys of a `radiogroup`, as its `keydown` listener.                                                         |
-| `radioMark(selected)`, `checkboxMark(checked)`                                     | The marks alone, for a row that is itself the control.                                                               |
-| `groupedList(rows)`                                                                | Rows close together, with large corners at the ends of the group.                                                    |
-| `wavyDivider()`                                                                    | A wavy line between sections.                                                                                        |
-| `settingsList(sections)`, `prefSection(title, rows)`                               | A page of preferences, and one titled group.                                                                         |
-| `linkPref`, `switchPref`, `switchLinkPref`, `infoPref`, `choicePref`, `sliderPref` | The preference rows. Each takes `title`, `summary?` and its own value and listener. `linkPref` also takes an `icon`. |
-| `switchCard(options)`, `infoMessage(text, options?)`, `radioRows(options)`         | A page's main switch, its explanation, and a list to pick one value from.                                            |
-| `loadingState(text?)`, `messageState(options)`                                     | Loading, and nothing to show or an error with its action.                                                            |
-| `screenState(phase, options)`, `phasePresets(phases)`                              | Draws `ready`, `loading`, `empty` or `error`, and the inspector's presets for them.                                  |
-| `loadingIndicator(options?)`                                                       | [`<mnw-loading-indicator>`](../../examples/loading-indicator/), at a `size` in dp.                                   |
-| `alertDialog(options)`, `choiceDialog(options)`                                    | Overlays for `previewScreen()`: a dialog, and one with a list to pick from.                                          |
-| `consentDialog(state, toolkit, options?)`, `changelogSheet(state, toolkit, close)` | The privacy choices and the changelog, as overlays.                                                                  |
-| `themeModePicker(state, toolkit)`, `palettePicker(state, toolkit)`                 | The theme page's pickers.                                                                                            |
-| `themeCard(options)`, `paletteSwatch(options)`, `paletteIllustration()`            | **Building blocks.** What the pickers are made of.                                                                   |
-| `installToolkitStyles()`                                                           | **Building block.** Adds the stylesheet; importing the module calls it.                                              |
+| Export                                                                             |                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `symbol(name, options?)`                                                           | A Material Symbol by name, or an icon with its own paths and colour, as a tab takes.                                                                                                                |
+| `generalButton(label, options?)`                                                   | A Material button: `filled`, `tonal`, `outlined` or `text`, with an icon before or after the label.                                                                                                 |
+| `customSwitch(options)`                                                            | A switch whose thumb carries an icon.                                                                                                                                                               |
+| `segmentedButtons(options)`                                                        | Outlined segments for one choice.                                                                                                                                                                   |
+| `radioKeys(event)`                                                                 | The arrow keys of a `radiogroup`, as its `keydown` listener.                                                                                                                                        |
+| `radioMark(selected)`, `checkboxMark(checked)`                                     | The marks alone, for a row that is itself the control.                                                                                                                                              |
+| `groupedList(rows)`                                                                | Rows close together, with large corners at the ends of the group.                                                                                                                                   |
+| `wavyDivider()`                                                                    | A wavy line between sections.                                                                                                                                                                       |
+| `settingsList(sections)`, `prefSection(title, rows)`                               | A page of preferences, and one titled group.                                                                                                                                                        |
+| `linkPref`, `switchPref`, `switchLinkPref`, `infoPref`, `choicePref`, `sliderPref` | The preference rows. Each takes `title`, `summary?` and its own value and listener. `linkPref` also takes an icon with its style: `icon`, `useIconContainer`, `iconColor` and `iconContainerColor`. |
+| `switchCard(options)`, `infoMessage(text, options?)`, `radioRows(options)`         | A page's main switch, its explanation, and a list to pick one value from.                                                                                                                           |
+| `loadingState(text?)`, `messageState(options)`                                     | Loading, and nothing to show or an error with its action.                                                                                                                                           |
+| `screenState(phase, options)`, `phasePresets(phases)`                              | Draws `ready`, `loading`, `empty` or `error`, and the inspector's presets for them.                                                                                                                 |
+| `loadingIndicator(options?)`                                                       | [`<mnw-loading-indicator>`](../../examples/loading-indicator/), at a `size` in dp.                                                                                                                  |
+| `alertDialog(options)`, `choiceDialog(options)`                                    | Overlays for `previewScreen()`: a dialog, and one with a list to pick from.                                                                                                                         |
+| `consentDialog(state, toolkit, options?)`, `changelogSheet(state, toolkit, close)` | The privacy choices and the changelog, as overlays.                                                                                                                                                 |
+| `themeModePicker(state, toolkit)`, `palettePicker(state, toolkit)`                 | The theme page's pickers.                                                                                                                                                                           |
+| `themeCard(options)`, `paletteSwatch(options)`, `paletteIllustration()`            | **Building blocks.** What the pickers are made of.                                                                                                                                                  |
+| `installToolkitStyles()`                                                           | **Building block.** Adds the stylesheet; importing the module calls it.                                                                                                                             |
 
 ### Motion
 

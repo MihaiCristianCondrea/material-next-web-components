@@ -15,6 +15,7 @@
 
 export * from '../motion/index.js';
 export * from './domain/changelog.js';
+export * from './domain/settings-catalog.js';
 export * from './domain/settings.js';
 export * from './domain/state.js';
 export * from './domain/strings.js';

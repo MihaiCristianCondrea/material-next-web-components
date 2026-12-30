@@ -17,12 +17,16 @@ import '@material/web/focus/md-focus-ring.js';
 import '@material/web/icon/icon.js';
 import '@material/web/ripple/ripple.js';
 import {html, nothing} from 'lit';
+import {
+  iconOf,
+  type PreviewIconInput,
+} from '../../marketing/android/preview-app.js';
 import {parseColor} from '../../marketing/domain/appearance.js';
 import './install-styles.js';
 
-/** A Material Symbol. `size` is in dp; `rounded` takes it from Material Symbols Rounded. */
+/** A Material Symbol, or paths of its own. `size` is in dp; `rounded` takes it from Material Symbols Rounded. */
 export const symbol = (
-  name: string,
+  icon: PreviewIconInput,
   {
     size = 24,
     fill = false,
@@ -36,13 +40,17 @@ export const symbol = (
     color?: string;
     cls?: string;
   } = {}
-) =>
-  html`<md-icon
-    class="mnw-symbol ${rounded ? 'mnw-symbol--rounded' : ''} ${fill ? 'mnw-symbol--fill' : ''} ${cls}"
-    style=${`--md-icon-size:${size}px;${color ? `color:${color};` : ''}`}
+) => {
+  const own = iconOf(icon);
+  const tint = color ?? own.color;
+  const path = fill ? (own.paths?.on ?? own.paths?.off) : own.paths?.off;
+  return html`<md-icon
+    class="mnw-symbol ${rounded || own.rounded ? 'mnw-symbol--rounded' : ''} ${fill ? 'mnw-symbol--fill' : ''} ${cls}"
+    style=${`--md-icon-size:${size}px;${tint ? `color:${tint};` : ''}`}
     aria-hidden="true"
-    >${name}</md-icon
+    >${path ? html`<svg viewBox="0 -960 960 960"><path d=${path} /></svg>` : own.name}</md-icon
   >`;
+};
 
 /** `GeneralButtonStyle`. */
 export type ButtonStyle = 'filled' | 'tonal' | 'outlined' | 'text';

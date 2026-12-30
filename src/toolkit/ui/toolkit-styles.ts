@@ -113,6 +113,11 @@ export const styles = css`
       --md-icon-font: 'Material Symbols Outlined', 'Material Symbols Rounded';
       flex: none;
     }
+    .mnw-symbol svg {
+      width: 1em;
+      height: 1em;
+      fill: currentcolor;
+    }
     .mnw-symbol--rounded {
       --md-icon-font: 'Material Symbols Rounded', 'Material Symbols Outlined';
     }
@@ -778,10 +783,13 @@ export const styles = css`
     }
     .mnw-pref__icon {
       flex: none;
-      width: 40px;
-      height: 40px;
       display: grid;
       place-items: center;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .mnw-pref__icon--contained {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--md-sys-color-secondary-container);
       color: var(--md-sys-color-on-secondary-container);

@@ -57,22 +57,31 @@ const TOOLKIT = defineToolkit({
     {
       rows: [
         {
+          key: 'notes',
           title: 'Notes',
           summary: 'Order, size and what a tap does',
-          icon: {
-            name: 'sticky_note_2',
-            color: '#0b5723',
-            container: '#c4efc9',
-          },
         },
         {
+          key: 'timer',
           title: 'Focus timer',
           summary: 'Session length and its sound',
-          icon: {name: 'timer', color: '#7a2e0e', container: '#ffdbcc'},
         },
       ],
     },
   ],
+  preferenceStyles: {
+    notes: {
+      icon: 'sticky_note_2',
+      useIconContainer: true,
+      iconColor: '#0b5723',
+      iconContainerColor: '#c4efc9',
+    },
+    timer: {
+      icon: 'timer',
+      useIconContainer: true,
+      iconContainerColor: '#ffdbcc',
+    },
+  },
   onboarding: [
     {
       name: 'Welcome',

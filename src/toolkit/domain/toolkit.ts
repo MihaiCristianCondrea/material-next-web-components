@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import type {PreviewApp} from '../../marketing/android/preview-app.js';
+import type {
+  PreviewApp,
+  PreviewIconInput,
+} from '../../marketing/android/preview-app.js';
 import {parseChangelog, type ChangelogRelease} from './changelog.js';
 import type {AppPalettes} from './settings.js';
 import {
@@ -57,23 +60,60 @@ export interface PermissionGroup {
   >;
 }
 
-/**
- * A Material Symbol in a circle, before a settings row (`SettingsPreferenceStyle`). The colors stay the same in every
- * theme; without them the circle takes the theme's secondary container.
- */
-export interface SettingsIcon {
-  name: string;
-  color?: string;
-  container?: string;
-}
+/** App Toolkit's own rows of the settings list. */
+export const TOOLKIT_SETTINGS = [
+  'notifications',
+  'display',
+  'privacy',
+  'advanced',
+  'about',
+] as const;
 
-/** One row of the app's own settings, which opens one of its screens. */
+export type ToolkitSetting = (typeof TOOLKIT_SETTINGS)[number];
+
+/** One row of the settings list (`SettingsCatalogEntry`). */
 export interface AppSettingsRow {
+  /** Finds the row's style in `preferenceStyles`. */
+  key?: string;
   title: string;
   summary?: string;
-  icon?: SettingsIcon;
-  /** Without a screen the row stands for something the preview does not draw. */
+  /** The screen the row opens. Without one, or an `action`, it stands for something the preview does not draw. */
   screen?: string;
+  /** Runs before the screen opens. When it returns `false` it did not handle the tap, and the screen opens. */
+  action?: () => boolean | void;
+}
+
+/** One of App Toolkit's rows by its key, that row with something changed, or the app's own. */
+export type SettingsRow =
+  | ToolkitSetting
+  | (Partial<AppSettingsRow> & {key: ToolkitSetting})
+  | AppSettingsRow;
+
+/** A group of the settings list in display order. Without a title it has no heading (`SettingsCatalogCategory`). */
+export interface SettingsCategory {
+  title?: string;
+  rows: readonly SettingsRow[];
+}
+
+/** How the settings list draws a row's icon (`SettingsPreferenceStyle`). The colors are the same in every theme. */
+export interface SettingsPreferenceStyle {
+  icon?: PreviewIconInput;
+  /** Draws the icon in a filled circle. */
+  useIconContainer?: boolean;
+  /** Without one, a darker shade of the circle's color, or the theme's. */
+  iconColor?: string;
+  /** The circle's color; without one, the theme's secondary container. */
+  iconContainerColor?: string;
+}
+
+/** A row of one of the app's own settings pages, for the settings search (`SettingsSearchEntry`). */
+export interface SettingsSearchEntry {
+  title: string;
+  /** The page the row is on, shown under its title. */
+  section: string;
+  /** Searched, and not shown. */
+  summary?: string;
+  screen: string;
 }
 
 /** A page of onboarding with an icon, a title and a sentence (`DefaultOnboardingPage`). */
@@ -123,8 +163,16 @@ export interface ToolkitConfig {
    * page; without one it is only text.
    */
   permissions?: readonly PermissionGroup[];
-  /** The app's own settings, between Display and Security & privacy. */
-  settings?: ReadonlyArray<{title?: string; rows: readonly AppSettingsRow[]}>;
+  /**
+   * The settings list. Groups of the app's own rows go between Display and Security & privacy. Once a group names one
+   * of App Toolkit's rows (`TOOLKIT_SETTINGS`), the groups are the whole list: their order is the list's, and a row
+   * nobody names is left out.
+   */
+  settings?: readonly SettingsCategory[];
+  /** The icon and colors of the list's rows, by key. A style replaces App Toolkit's whole one; `{}` has no icon. */
+  preferenceStyles?: Readonly<Record<string, SettingsPreferenceStyle>>;
+  /** The rows of the app's own settings pages the settings search finds. */
+  settingsSearch?: readonly SettingsSearchEntry[];
   /** Web pages the rows open, over App Toolkit's own. A row without its link says it is not part of the preview. */
   links?: Partial<Record<ToolkitLink, string>>;
   /** The donation buttons' prices. */
@@ -165,6 +213,8 @@ export interface Toolkit {
   readonly releases: readonly ChangelogRelease[] | null;
   readonly permissions: NonNullable<ToolkitConfig['permissions']>;
   readonly settings: NonNullable<ToolkitConfig['settings']>;
+  readonly preferenceStyles: NonNullable<ToolkitConfig['preferenceStyles']>;
+  readonly settingsSearch: NonNullable<ToolkitConfig['settingsSearch']>;
   readonly links: Partial<Record<ToolkitLink, string>>;
   readonly donations: readonly string[];
   readonly languages: readonly string[];
@@ -239,6 +289,8 @@ export const resolveToolkit = (
           : changelog,
     permissions: config.permissions ?? [],
     settings: config.settings ?? [],
+    preferenceStyles: config.preferenceStyles ?? {},
+    settingsSearch: config.settingsSearch ?? [],
     links: {...LINKS, ...config.links},
     donations: config.donations ?? ['$1.00', '$3.00', '$5.00', '$10.00'],
     languages: config.languages ?? LANGUAGES,

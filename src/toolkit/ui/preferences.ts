@@ -13,7 +13,7 @@ import {html, nothing} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {styleMap} from 'lit/directives/style-map.js';
 import {entrance} from '../../motion/entrance.js';
-import type {SettingsIcon} from '../domain/toolkit.js';
+import type {SettingsPreferenceStyle} from '../domain/toolkit.js';
 import {
   customSwitch,
   groupedList,
@@ -35,12 +35,33 @@ const copy = ({title, summary}: PrefText) =>
     ${summary ? html`<span class="t-body-medium">${summary}</span>` : nothing}
   </span>`;
 
-const iconCircle = ({name, color, container}: SettingsIcon) =>
-  html`<span
-    class="mnw-pref__icon"
-    style=${styleMap({color, 'background-color': container})}
-    >${symbol(name)}</span
+/** The icon at the start of a row (`PreferenceLeadingIcon`). */
+const leadingIcon = ({
+  icon,
+  useIconContainer = false,
+  iconColor,
+  iconContainerColor,
+}: SettingsPreferenceStyle) => {
+  if (!icon) return nothing;
+  if (!useIconContainer) {
+    return html`<span
+      class="mnw-pref__icon"
+      style=${styleMap({color: iconColor})}
+      >${symbol(icon)}</span
+    >`;
+  }
+  return html`<span
+    class="mnw-pref__icon mnw-pref__icon--contained"
+    style=${styleMap({
+      color:
+        iconColor ??
+        (iconContainerColor &&
+          `hsl(from ${iconContainerColor} h s calc(l * 0.6))`),
+      'background-color': iconContainerColor,
+    })}
+    >${symbol(icon)}</span
   >`;
+};
 
 /** A page of settings: one scrolling column. `fab` leaves room under it for a floating button. */
 export const settingsList = (
@@ -66,27 +87,26 @@ export const prefSection = (
 export const linkPref = ({
   title,
   summary,
-  icon,
   value,
   disabled = false,
   href,
   previewOnly = false,
   onClick,
-}: PrefText & {
-  /** Drawn in a circle at the start of the row. */
-  icon?: SettingsIcon;
-  /** The current value, at the end of the row. */
-  value?: unknown;
-  disabled?: boolean;
-  href?: string;
-  /** The row opens a page of Android's or a sheet the preview does not have. */
-  previewOnly?: boolean;
-  onClick?: () => void;
-}) =>
+  ...style
+}: PrefText &
+  SettingsPreferenceStyle & {
+    /** The current value, at the end of the row. */
+    value?: unknown;
+    disabled?: boolean;
+    href?: string;
+    /** The row opens a page of Android's or a sheet the preview does not have. */
+    previewOnly?: boolean;
+    onClick?: () => void;
+  }) =>
   href
     ? html`<a class="mnw-pref" href=${href} target="_blank" rel="noreferrer"
         ><md-ripple></md-ripple
-        >${icon ? iconCircle(icon) : nothing}${copy({title, summary})}${value ?? nothing}</a
+        >${leadingIcon(style)}${copy({title, summary})}${value ?? nothing}</a
       >`
     : html`<button
         type="button"
@@ -97,7 +117,7 @@ export const linkPref = ({
         @click=${onClick}
       >
         <md-ripple .disabled=${disabled}></md-ripple
-        >${icon ? iconCircle(icon) : nothing}${copy({title, summary})}${value ?? nothing}
+        >${leadingIcon(style)}${copy({title, summary})}${value ?? nothing}
       </button>`;
 
 /** The whole row is the switch. */
