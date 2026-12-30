@@ -21,9 +21,9 @@ export class MaterialNextPrototypeLayout extends LitElement {
   override render() {
     return html`
       <aside class="panel"><slot name="panel"></slot></aside>
-      <section class="stage" aria-label="Screen preview">
+      <main class="stage" aria-label="Screen preview">
         <slot name="stage"></slot>
-      </section>
+      </main>
     `;
   }
 }

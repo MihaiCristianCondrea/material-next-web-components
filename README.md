@@ -46,13 +46,15 @@ import 'material-next-web-components/code-block.js';
 | Component                              | Import path                                                                                                                                    | Status             |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | Code block                             | `material-next-web-components/code-block.js`                                                                                                   | Stable             |
-| App showcase                           | `material-next-web-components/app-showcase.js`                                                                                                 | Experimental       |
-| Expressive tab bar                     | `material-next-web-components/expressive-tab-bar.js`                                                                                           | Experimental       |
-| Home view                              | `material-next-web-components/material-next-home.js`                                                                                           | Experimental       |
+| App showcase                           | `material-next-web-components/app-showcase.js`                                                                                                 | Stable             |
+| Expressive tab bar                     | `material-next-web-components/expressive-tab-bar.js`                                                                                           | Stable             |
+| Home view                              | `material-next-web-components/material-next-home.js`                                                                                           | Stable             |
 | Docs shell/page/top app bar/navigation | `material-next-web-components/docs-shell.js` (and `docs-page.js`, `docs-top-app-bar.js`, `docs-vertical-tabs.js`, `docs-table-of-contents.js`) | Internal candidate |
-| Marketing hub                          | `material-next-web-components/marketing.js`                                                                                                    | Experimental       |
-| App shell                              | `material-next-web-components/app-shell.js`                                                                                                    | Experimental       |
-| Product launcher                       | `material-next-web-components/launcher.js`                                                                                                     | Experimental       |
+| Marketing hub                          | `material-next-web-components/marketing.js`                                                                                                    | Stable             |
+| App Toolkit screens                    | `material-next-web-components/toolkit.js`                                                                                                      | Stable             |
+| App shell                              | `material-next-web-components/app-shell.js`                                                                                                    | Stable             |
+| Product launcher                       | `material-next-web-components/launcher.js`                                                                                                     | Stable             |
+| Theme controls                         | `material-next-web-components/theme.js`                                                                                                        | Stable             |
 
 Drawer categories use `<mnw-navigation-group>` from `app-shell.js`. The shared
 copyright bar is `<mnw-site-footer>` from `site-footer.js`, with a slot for social links.
@@ -80,6 +82,10 @@ The library supplies the rest:
 | `WINDOWS`, `shellLayout()`                                                                                                       | App Toolkit's window sizes and adaptive shell rules (bottom bar, rail, expanded rail, permanent drawer)                                                                         |
 
 Screens render in light DOM, so the app's own CSS and palettes reach them; the hub chrome has its own neutral tokens (`--mnw-hub-*`) and one accent, so the screens carry the colour.
+
+### App Toolkit's own screens
+
+`material-next-web-components/toolkit.js` draws what App Toolkit gives every app: onboarding, settings, help, support and the changelog. `defineToolkit()` takes the app's version, palettes, questions and changelog, and returns the screens and the drawer entries that open them. The switches, dialogs, loading and empty states, entrance animation and springs behind them are exported for the app's own screens. See the [guide](https://mihaicristiancondrea.github.io/material-next-web-components/guides/toolkit/).
 
 The marketing shell composes `mnw-app-shell` and defaults to `navigationMode: 'modal'`, with the drawer closed on desktop as well as phones. Use `'auto'` to opt into a permanent drawer from 900px. Both use the shared theme and policy footer.
 

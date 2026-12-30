@@ -4,7 +4,7 @@ name: Drawer footer
 description: Theme choices and policy links shared by the app and marketing shells.
 category: layout
 icon: contrast
-status: experimental
+status: stable
 tagName: mnw-app-shell-footer
 importPath: material-next-web-components/app-shell.js
 order: 240

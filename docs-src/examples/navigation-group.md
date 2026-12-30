@@ -4,7 +4,7 @@ name: Navigation group
 description: 'Expandable categories for an app shell drawer.'
 category: components
 icon: account_tree
-status: experimental
+status: stable
 tagName: mnw-navigation-group
 importPath: material-next-web-components/app-shell.js
 order: 47

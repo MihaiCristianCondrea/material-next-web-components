@@ -4,7 +4,7 @@ name: Preview controls
 description: "The hub's preview settings toolbar: theme, system navigation, palette and device frame, with a reset."
 category: marketing
 icon: tune
-status: experimental
+status: stable
 tagName: mnw-preview-controls
 importPath: material-next-web-components/marketing.js
 order: 120

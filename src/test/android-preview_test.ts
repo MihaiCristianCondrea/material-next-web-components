@@ -50,13 +50,16 @@ const win = (width: number) => ({width, height: 800, system: 'phone' as const});
 const shadow = (el: Element) => el.shadowRoot!;
 // Material Web moves `aria-label` from the host into its button once it upgrades.
 const buttonByLabel = (el: Element, label: string) =>
-  [...shadow(el).querySelectorAll<HTMLElement>('md-icon-button')].find(
-    (b) => (b.ariaLabel ?? b.getAttribute('aria-label')) === label
-  )!;
+  [
+    ...shadow(el).querySelectorAll<HTMLElement>(
+      'md-icon-button, md-filled-tonal-icon-button'
+    ),
+  ].find((b) => (b.ariaLabel ?? b.getAttribute('aria-label')) === label)!;
 const labelText = (item: Element) =>
   item.querySelector('span:not(.badge)')!.textContent!.trim();
-const until = async (check: () => boolean) => {
-  for (let i = 0; i < 60 && !check(); i++)
+const until = async (check: () => boolean, timeout = 3000) => {
+  const end = performance.now() + timeout;
+  while (!check() && performance.now() < end)
     await new Promise((r) => setTimeout(r, 16));
   assert.isTrue(check());
 };
@@ -200,9 +203,11 @@ suite('mnw-android-screen', () => {
     return el;
   };
   const buttonLabels = (el: Element) =>
-    [...shadow(el).querySelectorAll<HTMLElement>('md-icon-button')].map(
-      (b) => b.ariaLabel ?? b.getAttribute('aria-label')
-    );
+    [
+      ...shadow(el).querySelectorAll<HTMLElement>(
+        'md-icon-button, md-filled-tonal-icon-button'
+      ),
+    ].map((b) => b.ariaLabel ?? b.getAttribute('aria-label'));
 
   test('phone: menu in the app bar, a navigation bar, no rail', async () => {
     const el = await screen();
@@ -519,5 +524,191 @@ suite('previewScreen', () => {
       hasUpdated?: boolean;
     };
     assert.isTrue(Boolean(button.hasUpdated));
+  });
+});
+
+suite('previewScreen: pages, menus and what opens over them', () => {
+  const OVERLAID = definePreviewApp({
+    ...APP.config,
+    drawer: {
+      footer: [
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: 'settings',
+          screen: 'settings',
+        },
+        {id: 'updates', label: 'Updates', icon: 'event_note', overlay: 'news'},
+      ],
+    },
+    overlays: {
+      news: (state) => ({
+        presentation: 'sheet',
+        label: 'News',
+        content: html`<p class="news">News of ${state.tag}</p>`,
+      }),
+    },
+  });
+  let root: HTMLElement;
+  const el = () =>
+    root.querySelector<MaterialNextAndroidScreen>('mnw-android-screen')!;
+  setup(() => {
+    root = document.createElement('div');
+    document.body.append(root);
+  });
+  teardown(() => root.remove());
+
+  test('an entry cannot open an overlay the app does not declare', () => {
+    assert.throws(
+      () =>
+        definePreviewApp({
+          name: 'x',
+          tabs: APP.config.tabs,
+          overflow: [{id: 'a', label: 'A', icon: 'a', overlay: 'missing'}],
+        }),
+      /missing/
+    );
+  });
+
+  test('a page the navigation lists takes a tab’s place beside it', () => {
+    const chrome = (w: number) =>
+      previewChrome(OVERLAID, {
+        window: win(w),
+        kind: 'page',
+        entry: 'settings',
+      });
+    assert.equal(chrome(430).navButton, 'back');
+    assert.isNull(chrome(430).selectedEntry);
+    for (const w of [600, 900, 1200]) {
+      assert.isNull(chrome(w).navButton, `at ${w}`);
+      assert.equal(chrome(w).selectedEntry, 'settings', `at ${w}`);
+    }
+  });
+
+  test('a standalone screen has no navigation at any width', () => {
+    for (const w of [430, 700, 1300]) {
+      const chrome = previewChrome(OVERLAID, {
+        window: win(w),
+        kind: 'standalone',
+        navigation: {drawerOpen: true, railOpen: true},
+      });
+      assert.isNull(chrome.navButton);
+      assert.equal(chrome.bottomBar, 0);
+      assert.isFalse(chrome.drawerOpen || chrome.railOpen);
+      assert.isFalse(chrome.layout.framed);
+    }
+  });
+
+  test('an app overlay opens from the state over the screen’s own, and closes itself', async () => {
+    const patches: unknown[] = [];
+    const state = {
+      tag: 'today',
+      appOverlay: 'news',
+      set: (patch: unknown) => patches.push(patch),
+    } as unknown as PreviewScreenState;
+    render(
+      previewScreen(OVERLAID, state, {
+        content: '',
+        overlay: {presentation: 'dialog', label: 'Own', content: 'own'},
+      }),
+      root
+    );
+    await el().updateComplete;
+    assert.include(root.querySelector('.news')!.textContent!, 'today');
+    assert.notInclude(root.textContent!, 'own');
+    assert.isTrue(el().dismissTop());
+    assert.deepEqual(patches, [{appOverlay: null}]);
+  });
+
+  test('a dialog over a sheet is dismissed first', async () => {
+    const closed: string[] = [];
+    const sheet = (over: boolean) =>
+      previewScreen(
+        OVERLAID,
+        {set: () => undefined} as unknown as PreviewScreenState,
+        {
+          content: '',
+          overlay: {
+            presentation: 'sheet',
+            label: 'Sheet',
+            content: 'sheet',
+            onDismiss: () => closed.push('sheet'),
+            over: over
+              ? {
+                  presentation: 'dialog',
+                  label: 'Clock',
+                  content: 'clock',
+                  onDismiss: () => closed.push('clock'),
+                }
+              : null,
+          },
+        }
+      );
+    render(sheet(true), root);
+    await el().updateComplete;
+    el().dismissTop();
+    render(sheet(false), root);
+    await el().updateComplete;
+    el().dismissTop();
+    assert.deepEqual(closed, ['clock', 'sheet']);
+  });
+
+  test('a page’s menu replaces the app’s, and its entries do what they say', async () => {
+    let chosen = '';
+    const patches: unknown[] = [];
+    render(
+      previewScreen(
+        OVERLAID,
+        {
+          overflowOpen: true,
+          set: (patch: unknown) => patches.push(patch),
+        } as unknown as PreviewScreenState,
+        {
+          kind: 'page',
+          content: '',
+          menu: [
+            {
+              id: 'about',
+              label: 'About',
+              icon: 'info',
+              onSelect: () => (chosen = 'about'),
+            },
+            {id: 'rate', label: 'Rate', icon: 'star'},
+          ],
+        }
+      ),
+      root
+    );
+    await el().updateComplete;
+    const [about, rate] =
+      shadow(el()).querySelectorAll<HTMLElement>('.menu__item');
+    assert.isFalse(about.hasAttribute('data-preview-only'));
+    assert.isTrue(rate.hasAttribute('data-preview-only'));
+    about.click();
+    assert.equal(chosen, 'about');
+  });
+
+  test('a snackbar reports its action', async () => {
+    let undone = 0;
+    render(
+      previewScreen(
+        OVERLAID,
+        {set: () => undefined} as unknown as PreviewScreenState,
+        {
+          content: '',
+          snackbar: {
+            message: 'Deleted',
+            action: 'Undo',
+            onAction: () => undone++,
+          },
+        }
+      ),
+      root
+    );
+    await el().updateComplete;
+    const bar = shadow(el()).querySelector('.snackbar')!;
+    assert.include(bar.textContent!, 'Deleted');
+    bar.querySelector<HTMLElement>('button, md-text-button')!.click();
+    assert.equal(undone, 1);
   });
 });

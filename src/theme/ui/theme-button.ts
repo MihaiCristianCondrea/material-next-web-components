@@ -29,6 +29,7 @@ export class MaterialNextThemeButton extends LitElement {
   /** Whether the panel is open. */
   @property({type: Boolean, reflect: true}) open = false;
 
+  /** The button's name for assistive technology. */
   @property() label = 'Theme';
 
   /** localStorage key; every page on the origin with the same key shares the theme. */
@@ -50,14 +51,17 @@ export class MaterialNextThemeButton extends LitElement {
     );
   }
 
+  /** Opens the controls. */
   show() {
     this.open = true;
   }
 
+  /** Closes the controls. */
   close() {
     this.open = false;
   }
 
+  /** Opens the controls, or closes them. */
   toggle() {
     this.open = !this.open;
   }

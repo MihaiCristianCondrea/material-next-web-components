@@ -4,7 +4,7 @@ name: Build a marketing hub
 description: From an app's screens to a live gallery, a prototype page, PNG captures and Remotion videos, with one source for all of them.
 category: guides
 icon: storefront
-status: experimental
+status: stable
 importPath: material-next-web-components/marketing.js
 order: 300
 ---
@@ -73,18 +73,21 @@ Besides its own state, `render()` receives a `ScreenRenderContext`:
 
 - `set(patch)` merges a patch (or a function of the state) and renders again. The notes screen's filter chips call `set({filter: 'pinned'})`.
 - `go(id, state?)` opens another screen. A note calls `go('editor', {noteId})`; in the gallery that opens the prototype page, in the prototype page it replaces the screen.
+- `back(fallback?)` returns to the screen that opened this one, or opens the fallback.
+- `session` is what the app keeps while it is open. It goes along to every screen, and its `appearance` recolours the preview.
+- `dark` tells whether the screen is drawn dark, for artwork that differs.
 - `navType` is `'gesture'` or `'buttons'`, for the system navigation the screen draws.
 - `window` is the window the screen lays itself out for (`'phone'`, `'fold'`, `'desktop'` or a size). `shellLayout(window)` gives App Toolkit's rule: a bottom bar below 600dp, a rail from 600, the permanent drawer from 1200.
 - `showAds` is `false` unless a reviewer turns ad stand-ins on.
 
-`set` and `go` are absent in videos, where the frame decides the state, so call them with `?.`.
+`set`, `go` and `back` are absent in videos, where the frame decides the state, so call them with `?.`.
 
 ### Rules that keep screens reusable
 
 - **Everything from state.** No timers, `Math.random()` or CSS animations inside a screen: a video must get the same picture for the same state. Motion goes through `tick()` in the browser and through the frame number in a video.
 - **The app's real strings and data.** A screen shows only states the app can show.
 - **Translated, not designed.** Screens follow the Compose code; the hub's design never restyles them.
-- **App Toolkit's own screens stay out.** Settings, onboarding and help belong to App Toolkit; a hub shows the app's own UI.
+- **App Toolkit's own screens come from the library.** Settings, onboarding, help and the changelog are [App Toolkit screens](../toolkit/); a hub registers them and writes only the app's own.
 
 ## Theme
 
@@ -178,7 +181,7 @@ await page.screenshot({path: `captures/${id}.png`});
 
 ## ScreenHost
 
-`ScreenHost` runs one screen in an element: it owns the state, passes `set()` and `go()` to the screen, applies palette and theme, draws the device frame, and runs the clock for screens with `tick()`. The gallery and the prototype page use it; use it directly for a custom page.
+`ScreenHost` runs one screen in an element: it owns the state, passes `set()`, `go()` and `back()` to the screen, applies palette and theme, draws the device frame, and runs the clock for screens with `tick()`. The gallery and the prototype page use it; use it directly for a custom page.
 
 {% demo "screen-host" "The buttons call the host's API and the switches call setOptions(). Tap a note or the Focus tab inside the screen: its go() reaches onGo, which loads the target in the same host." %}
 
@@ -194,7 +197,7 @@ await page.screenshot({path: `captures/${id}.png`});
 | `onGo(id, state, host)`        |                             | Handles `go()`; without it the host loads the target itself |
 | `onChange(host)`               |                             | After `set()` and `reset()`; not after `load()` or `go()`   |
 
-Methods: `load(id, state?)`, `reset()`, `setOptions(patch)`, `set(patch)`, `go(id, state?)`, `draw()` and `destroy()`. `screen`, `state` and `options` are readable. The clock runs only while a ticking screen is mounted and visible.
+Methods: `load(id, state?)`, `reset()`, `setOptions(patch)`, `set(patch)`, `go(id, state?)`, `back(fallback?)`, `open(id, state?)`, `returnTo(fallback?)`, `draw()` and `destroy()`. `open()` keeps the screen it covers, and `back()` returns to it as it was left, or opens the fallback. `screen`, `state` and `options` are readable. The clock runs only while a ticking screen is mounted and visible.
 
 ## Videos and deterministic captures
 

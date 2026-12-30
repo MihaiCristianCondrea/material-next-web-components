@@ -211,7 +211,7 @@ export class MaterialNextScreenInspector extends LitElement {
       ${
         s.controls?.length
           ? html`<div class="section">
-              ${controlPanel(s.controls, this.state, (patch) => this.emit('state-patch', {patch}))}
+              ${controlPanel(s.controls, this.state, (patch) => this.emit('state-patch', {patch}), s.defaults)}
             </div>`
           : nothing
       }

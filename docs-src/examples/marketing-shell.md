@@ -4,7 +4,7 @@ name: Marketing shell
 description: "The whole marketing hub page around an app's screen cards: top app bar, preview settings and the screen catalog."
 category: marketing
 icon: storefront
-status: experimental
+status: stable
 tagName: mnw-marketing-shell
 importPath: material-next-web-components/marketing.js
 order: 100

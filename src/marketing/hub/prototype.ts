@@ -92,15 +92,10 @@ export const mountScreenPrototype = ({
   // A named preset from the screen's controls, merged under explicit state.
   let initial: ScreenState = {...view.state};
   if (view.preset) {
-    const presets = registry
+    const match = registry
       .byId(id)
-      ?.controls?.find((c) => c.type === 'presets');
-    const match =
-      presets?.type === 'presets'
-        ? presets.options.find(
-            ([label]) => label.toLowerCase() === view.preset!.toLowerCase()
-          )
-        : undefined;
+      ?.controls?.flatMap((c) => (c.type === 'presets' ? c.options : []))
+      .find(([label]) => label.toLowerCase() === view.preset!.toLowerCase());
     if (match) initial = {...match[1], ...initial};
   }
 
@@ -140,6 +135,7 @@ export const mountScreenPrototype = ({
       ...hostView(),
       fill: false,
       onGo: () => {},
+      onBack: () => {},
     });
     markReady();
     return {
@@ -209,7 +205,13 @@ export const mountScreenPrototype = ({
   // Hosts navigate together, so a comparison keeps showing one screen.
   const navigate = (target: string, state?: ScreenState) => {
     id = target;
-    for (const h of hosts) h.load(target, state);
+    for (const h of hosts) h.open(target, state);
+    syncUrl();
+    draw();
+  };
+  const navigateBack = (fallback?: string) => {
+    for (const h of hosts) h.returnTo(fallback);
+    id = hosts[0]?.screen?.id ?? id;
     syncUrl();
     draw();
   };
@@ -245,6 +247,7 @@ export const mountScreenPrototype = ({
           ...hostView(),
           ...patches[i],
           onGo: (target, state) => navigate(target, state),
+          onBack: (fallback) => navigateBack(fallback),
           onChange: () => draw(),
         })
       );

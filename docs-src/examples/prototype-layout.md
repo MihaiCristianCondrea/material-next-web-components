@@ -4,7 +4,7 @@ name: Prototype layout
 description: "The prototype page's frame: the inspector panel on the leading side and a stage for the live screen."
 category: marketing
 icon: view_sidebar
-status: experimental
+status: stable
 tagName: mnw-prototype-layout
 importPath: material-next-web-components/marketing.js
 order: 160

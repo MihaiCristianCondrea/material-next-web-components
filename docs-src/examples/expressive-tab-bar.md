@@ -4,7 +4,7 @@ name: Expressive tab bar
 description: Rounded Material 3 expressive tabs for section navigation, built on Material Web tabs.
 category: components
 icon: tab
-status: experimental
+status: stable
 tagName: mnw-expressive-tab-bar
 importPath: material-next-web-components/expressive-tab-bar.js
 order: 20
@@ -71,6 +71,5 @@ The bar and selected tab are fully rounded by default (`999px`), including hover
 
 ## Limitations
 
-- Experimental: names of the CSS custom properties may change before 1.0.
 - There are no tab panels: pair it with routing or anchors.
 - Many tabs scroll sideways; keep it to about five.

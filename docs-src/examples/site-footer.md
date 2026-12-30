@@ -4,7 +4,7 @@ name: Site footer
 description: 'A rounded copyright bar with optional social links.'
 category: components
 icon: copyright
-status: experimental
+status: stable
 tagName: mnw-site-footer
 importPath: material-next-web-components/site-footer.js
 order: 49

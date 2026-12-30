@@ -4,15 +4,19 @@
  */
 
 import '@material/web/icon/icon.js';
+import '@material/web/iconbutton/filled-tonal-icon-button.js';
 import '@material/web/iconbutton/icon-button.js';
+import '@material/web/ripple/ripple.js';
 import '@material/web/textfield/filled-text-field.js';
 import {LitElement, html, nothing, type PropertyValues} from 'lit';
 import {customElement, property, query} from 'lit/decorators.js';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {keyed} from 'lit/directives/keyed.js';
+import {prefersReducedMotion} from '../../internal/environment.js';
 import type {WindowSpec} from '../domain/windows.js';
 import {
   iconOf,
+  isPreviewOnly,
   logoOf,
   previewChrome,
   type PreviewApp,
@@ -51,13 +55,42 @@ export interface PreviewOverlay {
   flush?: boolean;
 }
 
+/** A Material 3 snackbar: what just happened, with one way to take it back if there is one. */
+export interface PreviewSnackbar {
+  message: string;
+  action?: string;
+}
+
 const icon = (input: PreviewIconInput, {filled = false} = {}) => {
-  const {name, rounded} = iconOf(input);
+  const {name, rounded, paths, color} = iconOf(input);
+  const drawn = filled && paths?.on ? paths.on : paths?.off;
   return html`<md-icon
     class="${rounded ? 'rounded' : ''} ${filled ? 'filled' : ''}"
-    >${name}</md-icon
+    style=${ifDefined(color ? `color:${color}` : undefined)}
+    >${drawn ? html`<svg viewBox="0 -960 960 960"><path d=${drawn} /></svg>` : name}</md-icon
   >`;
 };
+
+const PREVIEW_ONLY = 'Not part of this preview';
+
+/** How long a snackbar without an answer stays (`SnackbarDuration.Short`). */
+const SNACKBAR_MS = 4000;
+
+/** The screen a mount showed last, for the entrance of the next one. */
+interface LeftScreen {
+  app?: PreviewApp;
+  kind: PreviewDestinationKind;
+  tab?: string;
+  searchWidth: number;
+  at: number;
+}
+const left = new WeakMap<Element, LeftScreen>();
+
+/** A screen that shows up later than this replaced nothing: it did not follow from a tap. */
+const HANDOVER_MS = 1000;
+
+const EMPHASIZED = 'cubic-bezier(0.2, 0, 0, 1)';
+const FAST_OUT_SLOW_IN = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
 /** The deepest focused element, through shadow roots. */
 const deepActive = () => {
@@ -77,7 +110,8 @@ const deepActive = () => {
  * Content stays in light DOM, so the app's own CSS applies to it.
  *
  * Without `interactive` (videos and captures) nothing reacts and nothing animates in: the shell
- * renders the state it is given. Interactive, it never changes its own state; it asks the host:
+ * renders the state it is given. Interactive, a tab slides in from its side of the bar and a page
+ * from the end edge, as the app's do. It never changes its own state; it asks the host:
  *
  * @fires preview-navigation - `{patch}`: a PreviewNavigationState change (drawer, rail, menu).
  * @fires preview-tab - `{tab}`: a tab was chosen.
@@ -85,7 +119,8 @@ const deepActive = () => {
  * @fires preview-back - The app bar's or the system's Back.
  * @fires preview-search - `{value}`: the tab's search text changed.
  * @fires preview-action - `{id}`: an app bar action was pressed.
- * @fires preview-dismiss - The overlay was dismissed: scrim, Escape or Back.
+ * @fires preview-dismiss - The topmost overlay was dismissed: scrim, Escape or Back.
+ * @fires preview-snackbar - `{action}`: the snackbar's action was pressed, or its time is up.
  * @fires preview-scroll - `{scrollTop, scrollHeight, clientHeight, collapseHeight}`: the content scrolled.
  *
  * @slot - The destination's content.
@@ -94,22 +129,32 @@ const deepActive = () => {
  *   between the content and the navigation bar.
  * @slot top - Replaces the app bar, for a destination with its own (an article's).
  * @slot overlay - The overlay's content (see `overlay`).
+ * @slot overlay-over - The content of the overlay on top of it (see `overlayOver`).
+ *
+ * @cssprop --mnw-large-title - The height a large title takes at the top of the content: 0px without one. Content
+ *   that fills the screen subtracts it.
  */
 @customElement('mnw-android-screen')
 export class MaterialNextAndroidScreen extends LitElement {
   static override styles = styles;
 
+  /** The app's declaration (`definePreviewApp()`). */
   @property({attribute: false}) app?: PreviewApp;
 
   /** A window name (`phone`, `fold`, `desktop`) or size. */
   @property({attribute: false}) window?: string | WindowSpec;
 
+  /** The system navigation drawn at the bottom edge. */
   @property({attribute: 'nav-type'}) navType: 'gesture' | 'buttons' = 'gesture';
 
   /** The tab this destination belongs to, selected in the navigation. */
   @property() tab?: string;
 
-  @property() kind: PreviewDestinationKind = 'root';
+  /** What the destination is: a tab's `root`, a `child` of it, a `page`, or a `standalone` screen without navigation. */
+  @property({reflect: true}) kind: PreviewDestinationKind = 'root';
+
+  /** The navigation entry a page belongs to: beside a rail or drawer it takes a tab's place. */
+  @property() entry?: string;
 
   /** A child open as the detail beside its tab's list: its tab stays marked in the navigation. */
   @property({type: Boolean, attribute: 'beside-list'}) besideList = false;
@@ -120,17 +165,32 @@ export class MaterialNextAndroidScreen extends LitElement {
    */
   @property() heading?: string;
 
+  /** The app bar: `small`, `center`, `large` with a collapsing title, `search`, or `none`. */
   @property({attribute: 'top-bar'}) topBar: PreviewTopBar = 'small';
 
+  /** The search field's hint. */
   @property({attribute: 'search-placeholder'}) searchPlaceholder = 'Search';
 
+  /** What is typed in the search field. */
   @property({attribute: 'search-value'}) searchValue = '';
 
+  /** Icon buttons at the end of the app bar. */
   @property({attribute: false}) actions: PreviewAction[] = [];
 
+  /** The destination's own overflow menu, in place of the app's. */
+  @property({attribute: false}) menu?: PreviewEntry[];
+
+  /** Which of the drawer, the rail and the menu is open. */
   @property({attribute: false}) navigation: PreviewNavigationState = {};
 
+  /** The sheet or dialog open over the screen, with its content in the `overlay` slot. */
   @property({attribute: false}) overlay: PreviewOverlay | null = null;
+
+  /** Another overlay on top of the first: a dialog a sheet opened. */
+  @property({attribute: false}) overlayOver: PreviewOverlay | null = null;
+
+  /** The message showing at the bottom. */
+  @property({attribute: false}) snackbar: PreviewSnackbar | null = null;
 
   /** The app bar and status bar take the scrolled colour. */
   @property({type: Boolean}) scrolled = false;
@@ -155,31 +215,57 @@ export class MaterialNextAndroidScreen extends LitElement {
   @property({type: Boolean, attribute: 'hide-navigation-bar'})
   hideNavigationBar = false;
 
+  /** The navigation bar shows icons only (`Show labels on bottom bar` is off). */
+  @property({type: Boolean, attribute: 'hide-navigation-labels'})
+  hideNavigationLabels = false;
+
   /** Live preview: reacts to input and animates overlays in. Off in videos and captures. */
   @property({type: Boolean, reflect: true}) interactive = false;
 
   @query('.content') private content?: HTMLElement;
 
   private chrome!: PreviewChrome;
-  private returnFocus: HTMLElement | null = null;
-  private wasOpen = false;
+  /** What had the focus when each open layer opened. */
+  private returnFocus: Array<HTMLElement | null> = [];
+  private mount: Element | null = null;
+  private searchWidth = 0;
+  private snackbarTimer?: ReturnType<typeof setTimeout>;
 
   override connectedCallback() {
     super.connectedCallback();
     this.addEventListener('keydown', this.onKeyDown);
+    this.mount = this.closest('.mnw-mount') ?? this.parentElement;
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('keydown', this.onKeyDown);
+    clearTimeout(this.snackbarTimer);
+    if (this.mount && this.interactive)
+      left.set(this.mount, {
+        app: this.app,
+        kind: this.kind,
+        tab: this.tab,
+        searchWidth: this.searchWidth,
+        at: performance.now(),
+      });
+  }
+
+  /** How many layers are open over the destination. */
+  private get layers() {
+    const c = this.chrome;
+    if (!c) return 0;
+    return [
+      this.overlay,
+      this.overlay && this.overlayOver,
+      c.drawerOpen || c.railOpen,
+      c.overflowOpen,
+    ].filter(Boolean).length;
   }
 
   /** Whether anything is open over the destination. */
   get covered() {
-    const c = this.chrome;
-    return Boolean(
-      c && (c.drawerOpen || c.railOpen || c.overflowOpen || this.overlay)
-    );
+    return this.layers > 0;
   }
 
   private emit(type: string, detail?: unknown) {
@@ -223,7 +309,12 @@ export class MaterialNextAndroidScreen extends LitElement {
   }
 
   private systemBack = () => {
-    if (!this.dismissTop() && this.kind !== 'root') this.emit('preview-back');
+    if (
+      !this.dismissTop() &&
+      this.chrome.navButton !== 'menu' &&
+      this.kind !== 'root'
+    )
+      this.emit('preview-back');
   };
 
   /** The expanded large title's height: 36 dp per line and 52 dp around them. */
@@ -263,6 +354,82 @@ export class MaterialNextAndroidScreen extends LitElement {
     );
   };
 
+  /** The app bar the window gives the destination: a page in a tab's place has a tab's. */
+  private get bar(): PreviewTopBar {
+    return this.topBar === 'large' && this.chrome.selectedEntry
+      ? 'small'
+      : this.topBar;
+  }
+
+  /** The large title scrolls with the content, unless the screen says how far it has collapsed. */
+  private get titleInContent() {
+    return this.bar === 'large' && this.collapse === undefined;
+  }
+
+  private get moves() {
+    return (
+      this.interactive &&
+      !prefersReducedMotion() &&
+      !this.closest('[data-motion="frame"]')
+    );
+  }
+
+  /**
+   * The entrance of a screen that replaced another in the same mount: a tab comes from its side of the navigation
+   * bar, a page from the end edge, and what Back returns to from the start.
+   */
+  private playEntrance(from: LeftScreen) {
+    if (!this.moves || from.app !== this.app) return;
+    const rtl = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+    const tabs = this.app!.config.tabs.map((t) => t.id);
+    if (from.kind === 'root' && this.kind === 'root') {
+      const [was, is] = [tabs.indexOf(from.tab!), tabs.indexOf(this.tab!)];
+      if (was < 0 || is < 0 || was === is) return;
+      this.slideIn('.content', `${rtl * Math.sign(is - was) * 20}%`, 220);
+      this.glideSearch(from.searchWidth);
+      return;
+    }
+    if (this.kind === 'standalone' || from.kind === 'standalone') {
+      this.slideIn('.body', '0', 250);
+      return;
+    }
+    const back =
+      this.mount instanceof HTMLElement &&
+      this.mount.dataset.navigated === 'back';
+    this.slideIn(
+      this.chrome.layout.framed ? '.frame__card' : '.body',
+      `${rtl * (back ? -8 : 25)}%`,
+      120,
+      450,
+      EMPHASIZED
+    );
+  }
+
+  private slideIn(
+    target: string,
+    offset: string,
+    fade: number,
+    duration = 260,
+    easing = FAST_OUT_SLOW_IN
+  ) {
+    const el = this.renderRoot.querySelector(target);
+    el?.animate(
+      {transform: [`translateX(${offset})`, 'none']},
+      {duration, easing}
+    );
+    el?.animate({opacity: [0, 1]}, {duration: fade, easing: 'linear'});
+  }
+
+  /** The search field stays where it is between tabs: only its width follows the actions beside it. */
+  private glideSearch(from: number) {
+    const field = this.renderRoot.querySelector<HTMLElement>('.search');
+    if (!field || !from || Math.abs(from - this.searchWidth) < 1) return;
+    field.animate(
+      {flex: [`0 0 ${from}px`, `0 0 ${this.searchWidth}px`]},
+      {duration: 260, easing: EMPHASIZED}
+    );
+  }
+
   override willUpdate() {
     if (!this.app) return;
     const wasExpanded = this.chrome?.railExpanded;
@@ -272,7 +439,9 @@ export class MaterialNextAndroidScreen extends LitElement {
       navType: this.navType,
       navigation: this.navigation,
       tab: this.tab,
+      entry: this.entry,
       besideList: this.besideList,
+      menu: Boolean(this.menu?.length),
     });
     if (this.hideNavigationBar && this.chrome.bottomBar)
       this.chrome = {...this.chrome, bottomBar: 0};
@@ -300,10 +469,19 @@ export class MaterialNextAndroidScreen extends LitElement {
     if (changed.has('scrollPosition') && this.scrollPosition !== undefined) {
       const el = this.content;
       if (el) {
-        el.scrollTop = this.scrollPosition;
+        // Starts there, then travels: a preset moves an open screen as a person would.
+        const first = changed.get('scrollPosition') === undefined;
+        el.scrollTo({
+          top: this.scrollPosition,
+          behavior: this.moves && !first ? 'smooth' : 'instant',
+        });
         this.onScroll();
       }
     }
+    this.style.setProperty(
+      '--mnw-large-title',
+      this.titleInContent ? `${this.largeTitleHeight}px` : '0px'
+    );
     this.toggleAttribute('data-framed', layout.framed);
     this.toggleAttribute(
       'data-scrolled',
@@ -314,19 +492,46 @@ export class MaterialNextAndroidScreen extends LitElement {
     if (this.collapse !== undefined)
       this.setCollapse(Math.min(1, Math.max(0, this.collapse)));
     // Focus moves into what opened and back to what opened it, as Compose's dialogs do.
-    const open = this.covered;
-    if (this.interactive && open && !this.wasOpen) {
-      this.returnFocus = deepActive();
-      const surface =
-        this.renderRoot.querySelector<HTMLElement>('[data-surface]');
-      surface?.focus({preventScroll: true});
-    } else if (!open && this.wasOpen) {
-      const target = this.returnFocus;
-      this.returnFocus = null;
+    const {layers} = this;
+    if (layers > this.returnFocus.length) {
+      const opener = this.interactive ? deepActive() : null;
+      while (this.returnFocus.length < layers) this.returnFocus.push(opener);
+      if (this.interactive)
+        [...this.renderRoot.querySelectorAll<HTMLElement>('[data-surface]')]
+          .pop()
+          ?.focus({preventScroll: true});
+    } else if (layers < this.returnFocus.length) {
+      const [target] = this.returnFocus.splice(layers);
       if (target?.isConnected) target.focus({preventScroll: true});
     }
-    this.wasOpen = open;
+    if (changed.has('snackbar')) {
+      clearTimeout(this.snackbarTimer);
+      if (this.snackbar && this.interactive)
+        this.snackbarTimer = setTimeout(
+          () => this.emit('preview-snackbar', {action: false}),
+          SNACKBAR_MS
+        );
+    }
+    if (this.interactive)
+      this.searchWidth =
+        this.renderRoot.querySelector<HTMLElement>('.search')?.offsetWidth ?? 0;
+    if (!this.wasUpdated) {
+      this.wasUpdated = true;
+      const from = this.mount && left.get(this.mount);
+      if (from && performance.now() - from.at < HANDOVER_MS)
+        this.playEntrance(from);
+    } else if (changed.has('tab') && changed.get('tab')) {
+      // The same screen drawing another tab.
+      this.playEntrance({
+        app: this.app,
+        kind: 'root',
+        tab: changed.get('tab'),
+        searchWidth: 0,
+        at: 0,
+      });
+    }
   }
+  private wasUpdated = false;
 
   private renderStatusBar() {
     if (!this.chrome.layout.statusBar) return nothing;
@@ -343,23 +548,52 @@ export class MaterialNextAndroidScreen extends LitElement {
     </div>`;
   }
 
+  /** The destination's own title, or what the shell names: the app, or the tab beside a navigation that names it. */
+  private get titleText() {
+    const {config} = this.app!;
+    if (this.heading !== undefined) return this.heading;
+    const {titleSource} = this.chrome;
+    if (titleSource === 'destination') return '';
+    const tab = titleSource === 'tab' && this.app!.tab(this.tab);
+    return tab ? tab.label : config.name;
+  }
+
   private renderTopBar() {
     const c = this.chrome;
-    const app = this.app!;
-    if (this.topBar === 'none') return nothing;
-    const nav = c.navButton
-      ? html`<md-icon-button
-          aria-label=${c.navButton === 'back' ? 'Navigate up' : 'Open navigation drawer'}
-          @click=${() => (c.navButton === 'back' ? this.emit('preview-back') : this.navigate({drawerOpen: true}))}
-          ><md-icon
-            >${c.navButton === 'back' ? 'arrow_back' : 'menu'}</md-icon
-          ></md-icon-button
-        >`
-      : nothing;
+    const {bar, titleText: text} = this;
+    if (bar === 'none') return nothing;
+    // PageScaffold's Back is a tonal button; a screen inside a tab keeps the plain one.
+    const back =
+      this.kind === 'page'
+        ? html`<md-filled-tonal-icon-button
+            class="back"
+            aria-label="Navigate up"
+            @click=${() => this.emit('preview-back')}
+            ><md-icon class="rounded"
+              >arrow_back</md-icon
+            ></md-filled-tonal-icon-button
+          >`
+        : html`<md-icon-button
+            aria-label="Navigate up"
+            @click=${() => this.emit('preview-back')}
+            ><md-icon>arrow_back</md-icon></md-icon-button
+          >`;
+    const nav =
+      c.navButton === 'back'
+        ? back
+        : c.navButton
+          ? html`<md-icon-button
+              aria-label="Open navigation drawer"
+              @click=${() => this.navigate({drawerOpen: true})}
+              ><md-icon>menu</md-icon></md-icon-button
+            >`
+          : nothing;
     const actions = html`<div class="actions">
       ${this.actions.map(
-        (a) =>
+        (a, i) =>
           html`<md-icon-button
+            class="action"
+            style="--_i: ${i}"
             aria-label=${a.label}
             .ariaPressed=${a.selected === undefined ? null : String(a.selected)}
             @click=${() => this.emit('preview-action', {id: a.id})}
@@ -371,6 +605,7 @@ export class MaterialNextAndroidScreen extends LitElement {
       ${
         c.overflow
           ? html`<md-icon-button
+              class=${c.overflowOpen ? 'menu-open' : ''}
               aria-label="More options"
               aria-haspopup="menu"
               .ariaExpanded=${String(c.overflowOpen)}
@@ -380,18 +615,10 @@ export class MaterialNextAndroidScreen extends LitElement {
           : nothing
       }
     </div>`;
-    const tab = app.tab(this.tab);
-    const text =
-      this.heading ??
-      (c.titleSource === 'tab'
-        ? (tab?.label ?? app.config.name)
-        : c.titleSource === 'app'
-          ? app.config.name
-          : '');
     // A new title fades in where the old one stood, as the app's shared title bounds do.
     const title = keyed(text, html`<span class="title__text">${text}</span>`);
-    const barClass = `topbar topbar--${this.topBar} ${c.navButton ? '' : 'topbar--no-nav'}`;
-    if (this.topBar === 'search') {
+    const barClass = `topbar topbar--${bar} ${c.navButton ? '' : 'topbar--no-nav'}`;
+    if (bar === 'search') {
       return html`<div class=${barClass}>
         ${nav}
         <md-filled-text-field
@@ -417,22 +644,27 @@ export class MaterialNextAndroidScreen extends LitElement {
         ${actions}
       </div>`;
     }
-    if (this.topBar === 'large') {
+    if (bar === 'large') {
       return html`<div class=${barClass}>
         <div class="row">
           ${nav}
           <h1 class="title">${title}</h1>
           ${actions}
         </div>
-        <div class="large-title" aria-hidden="true">
-          <span class="large-title__text">${title}</span>
-        </div>
+        ${this.titleInContent ? nothing : this.renderLargeTitle()}
       </div>`;
     }
     return html`<div class=${barClass}>
       ${nav}
       <h1 class="title">${title}</h1>
       ${actions}
+    </div>`;
+  }
+
+  /** The expanded title of a large app bar; the bar's own fades in once it has scrolled away. */
+  private renderLargeTitle() {
+    return html`<div class="large-title" aria-hidden="true">
+      <span class="large-title__text">${this.titleText}</span>
     </div>`;
   }
 
@@ -448,11 +680,15 @@ export class MaterialNextAndroidScreen extends LitElement {
     if (
       c.mode !== 'bottomBar' ||
       this.kind === 'page' ||
+      this.kind === 'standalone' ||
       this.hideNavigationBar
     )
       return nothing;
     // Under a child no tab is marked (`highlightedTab`).
-    return html`<nav class="navbar" aria-label="Tabs">
+    return html`<nav
+      class="navbar ${this.hideNavigationLabels ? 'navbar--icons' : ''}"
+      aria-label="Tabs"
+    >
       ${this.app!.config.tabs.map((t) => {
         const selected = t.id === c.selectedTab;
         return html`<button
@@ -460,8 +696,10 @@ export class MaterialNextAndroidScreen extends LitElement {
           aria-current=${ifDefined(selected ? 'page' : undefined)}
           @click=${() => this.chooseTab(t)}
         >
-          <span class="navbar__indicator">${this.tabIcon(t, selected)}</span>
-          <span class="navbar__label">${t.label}</span>
+          <span class="navbar__indicator"
+            ><md-ripple></md-ripple>${this.tabIcon(t, selected)}</span
+          >
+          <span class="navbar__label">${t.shortLabel ?? t.label}</span>
         </button>`;
       })}
     </nav>`;
@@ -473,25 +711,30 @@ export class MaterialNextAndroidScreen extends LitElement {
     expanded = true
   ) {
     // Pages the preview does not draw: drawn as the app draws them, the entry only closes the navigation.
-    const previewOnly = !entry.screen;
+    const previewOnly = isPreviewOnly(entry);
+    const selected = entry.id === this.chrome.selectedEntry;
+    const drawn = icon(entry.icon, {filled: selected});
     if (cls === 'rail' && !expanded) {
       return html`<button
         class="rail__item"
+        aria-current=${ifDefined(selected ? 'page' : undefined)}
         data-preview-only=${previewOnly || nothing}
-        title=${ifDefined(previewOnly ? 'Not part of this preview' : undefined)}
+        title=${ifDefined(previewOnly ? PREVIEW_ONLY : undefined)}
         @click=${() => this.chooseEntry(entry)}
       >
-        <span class="rail__indicator">${icon(entry.icon)}</span
+        <span class="rail__indicator"><md-ripple></md-ripple>${drawn}</span
         ><span class="rail__label">${entry.label}</span>
       </button>`;
     }
     return html`<button
       class="${cls === 'rail' ? 'rail__item' : 'drawer__item'}"
+      aria-current=${ifDefined(selected ? 'page' : undefined)}
       data-preview-only=${previewOnly || nothing}
-      title=${ifDefined(previewOnly ? 'Not part of this preview' : undefined)}
+      title=${ifDefined(previewOnly ? PREVIEW_ONLY : undefined)}
       @click=${() => this.chooseEntry(entry)}
     >
-      ${cls === 'rail' ? html`<span class="rail__indicator">${icon(entry.icon)}</span><span class="rail__label">${entry.label}</span>` : html`${icon(entry.icon)}<span>${entry.label}</span>${entry.badge !== undefined ? html`<span class="badge">${entry.badge}</span>` : nothing}`}
+      <md-ripple></md-ripple>
+      ${cls === 'rail' ? html`<span class="rail__indicator">${drawn}</span><span class="rail__label">${entry.label}</span>` : html`${drawn}<span>${entry.label}</span>${entry.badge !== undefined ? html`<span class="badge">${entry.badge}</span>` : nothing}`}
     </button>`;
   }
 
@@ -537,8 +780,9 @@ export class MaterialNextAndroidScreen extends LitElement {
               aria-current=${ifDefined(t.id === this.chrome.selectedTab ? 'page' : undefined)}
               @click=${() => this.chooseTab(t)}
             >
+              ${expanded ? html`<md-ripple></md-ripple>` : nothing}
               <span class="rail__indicator"
-                >${this.tabIcon(t, t.id === this.chrome.selectedTab)}</span
+                >${expanded ? nothing : html`<md-ripple></md-ripple>`}${this.tabIcon(t, t.id === this.chrome.selectedTab)}</span
               >
               <span class="rail__label"
                 >${expanded ? t.label : (t.shortLabel ?? t.label)}</span
@@ -572,7 +816,8 @@ export class MaterialNextAndroidScreen extends LitElement {
                     aria-current=${ifDefined(t.id === this.chrome.selectedTab ? 'page' : undefined)}
                     @click=${() => this.chooseTab(t)}
                   >
-                    ${this.tabIcon(t, t.id === this.chrome.selectedTab)}<span
+                    <md-ripple></md-ripple
+                    >${this.tabIcon(t, t.id === this.chrome.selectedTab)}<span
                       >${t.label}</span
                     >
                     ${t.badge !== undefined ? html`<span class="badge">${t.badge}</span>` : nothing}
@@ -626,29 +871,59 @@ export class MaterialNextAndroidScreen extends LitElement {
     </div>`;
   }
 
+  private renderOverlay(overlay: PreviewOverlay, slot: string, inert: boolean) {
+    const {presentation, flush, handle, label} = overlay;
+    return html`<div class="overlay overlay--${presentation}" .inert=${inert}>
+      ${presentation !== 'fullscreen' ? html`<div class="scrim" @click=${() => this.emit('preview-dismiss')}></div>` : nothing}
+      <div
+        class="${presentation} ${flush ? 'flush' : ''}"
+        role=${presentation === 'dialog' ? 'alertdialog' : 'dialog'}
+        aria-modal="true"
+        aria-label=${label}
+        tabindex="-1"
+        data-surface
+      >
+        ${presentation === 'sheet' && handle ? html`<div class="sheet__handle" aria-hidden="true"></div>` : nothing}
+        <slot name=${slot}></slot>
+      </div>
+    </div>`;
+  }
+
+  /** The app's snackbar host: at the bottom of the content, with the floating button above it. */
+  private renderFloating() {
+    const {snackbar} = this;
+    return html`<div class="floating">
+      <div class="fab"><slot name="fab"></slot></div>
+      ${
+        snackbar
+          ? keyed(
+              snackbar.message,
+              html`<div class="snackbar" role="status">
+                <span>${snackbar.message}</span>
+                ${
+                  snackbar.action
+                    ? html`<button
+                        @click=${() => this.emit('preview-snackbar', {action: true})}
+                      >
+                        <md-ripple></md-ripple>${snackbar.action}
+                      </button>`
+                    : nothing
+                }
+              </div>`
+            )
+          : nothing
+      }
+    </div>`;
+  }
+
   private renderOverlays() {
     const c = this.chrome;
+    const over = this.overlay && this.overlayOver;
     const scrim = (close: () => void) =>
       html`<div class="scrim" @click=${close}></div>`;
     return html`
-      ${
-        this.overlay
-          ? html`<div class="overlay overlay--${this.overlay.presentation}">
-              ${this.overlay.presentation !== 'fullscreen' ? scrim(() => this.emit('preview-dismiss')) : nothing}
-              <div
-                class="${this.overlay.presentation} ${this.overlay.flush ? 'flush' : ''}"
-                role=${this.overlay.presentation === 'dialog' ? 'alertdialog' : 'dialog'}
-                aria-modal="true"
-                aria-label=${this.overlay.label}
-                tabindex="-1"
-                data-surface
-              >
-                ${this.overlay.presentation === 'sheet' && this.overlay.handle ? html`<div class="sheet__handle" aria-hidden="true"></div>` : nothing}
-                <slot name="overlay"></slot>
-              </div>
-            </div>`
-          : nothing
-      }
+      ${this.overlay ? this.renderOverlay(this.overlay, 'overlay', Boolean(over)) : nothing}
+      ${over ? this.renderOverlay(over, 'overlay-over', false) : nothing}
       ${
         c.drawerOpen
           ? html`<div class="overlay">
@@ -696,16 +971,18 @@ export class MaterialNextAndroidScreen extends LitElement {
                 data-surface
                 @click=${(e: Event) => e.stopPropagation()}
               >
-                ${(this.app!.config.overflow ?? []).map(
+                ${(this.menu ?? this.app!.config.overflow ?? []).map(
                   (e) =>
                     html`<button
                       class="menu__item"
                       role="menuitem"
-                      data-preview-only=${!e.screen || nothing}
-                      title=${ifDefined(!e.screen ? 'Not part of this preview' : undefined)}
+                      data-preview-only=${isPreviewOnly(e) || nothing}
+                      title=${ifDefined(isPreviewOnly(e) ? PREVIEW_ONLY : undefined)}
                       @click=${() => this.chooseEntry(e)}
                     >
-                      ${icon(e.icon)}<span>${e.label}</span>
+                      <md-ripple></md-ripple>${icon(e.icon)}<span
+                        >${e.label}</span
+                      >
                     </button>`
                 )}
               </div>
@@ -721,6 +998,7 @@ export class MaterialNextAndroidScreen extends LitElement {
     const covered = this.covered;
     const top = html`<slot name="top">${this.renderTopBar()}</slot>`;
     const content = html`<div class="content" @scroll=${this.onScroll}>
+        ${this.titleInContent ? this.renderLargeTitle() : nothing}
         <slot></slot>
       </div>
       <div class="bottom">
@@ -733,7 +1011,7 @@ export class MaterialNextAndroidScreen extends LitElement {
             )}
         ></slot>
       </div>
-      <div class="fab"><slot name="fab"></slot></div>`;
+      ${this.renderFloating()}`;
     if (c.layout.framed) {
       const nav =
         c.mode === 'permanentDrawer'

@@ -4,7 +4,7 @@ name: Device frame
 description: 'A device around a live screen: a Pixel 9 Pro XL drawn in 3D in any finish and at any angle, the Pixel 9 Pro Fold and the Pixelbook Go.'
 category: marketing
 icon: devices
-status: experimental
+status: stable
 tagName: mnw-device-frame
 importPath: material-next-web-components/marketing.js
 order: 140

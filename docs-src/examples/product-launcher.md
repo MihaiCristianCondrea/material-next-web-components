@@ -4,7 +4,7 @@ name: Product launcher
 description: An apps button that opens favorite products, consoles and shortcuts, with admin redirects in their own section, editable favorites and local persistence.
 category: components
 icon: apps
-status: experimental
+status: stable
 tagName: mnw-product-launcher
 importPath: material-next-web-components/launcher.js
 order: 50

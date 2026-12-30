@@ -83,6 +83,7 @@ export const resolvePalette = (
 ): string | undefined =>
   palette === CAPTURED_PALETTE ? screenPalette : palette;
 
+/** A palette's name for a person: its id in title case. */
 export const paletteLabel = (palette: string) =>
   palette === CAPTURED_PALETTE
     ? 'As captured'

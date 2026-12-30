@@ -4,7 +4,7 @@ name: Store and source badges
 description: Google's official Get it on Google Play badge, unaltered, and a source-code link with GitHub's mark.
 category: marketing
 icon: verified
-status: experimental
+status: stable
 tagName: [mnw-play-badge, mnw-github-badge]
 importPath: material-next-web-components/marketing.js
 order: 150

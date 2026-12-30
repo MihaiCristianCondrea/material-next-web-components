@@ -196,6 +196,7 @@ export class MaterialNextAppShell extends LitElement {
     this.drawerOpen = false;
   }
 
+  /** Opens the drawer, or closes it. */
   toggleDrawer() {
     if (this.drawerOpen) this.closeDrawer();
     else this.openDrawer();

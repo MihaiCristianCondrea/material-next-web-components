@@ -45,12 +45,37 @@ export const styles = css`
   }
 
   .rounded {
-    --md-icon-font: 'Material Symbols Rounded';
-    font-family: 'Material Symbols Rounded';
+    --md-icon-font: 'Material Symbols Rounded', 'Material Symbols Outlined';
+    font-family: 'Material Symbols Rounded', 'Material Symbols Outlined';
+    font-variation-settings:
+      'FILL' 0,
+      'opsz' 24,
+      'wght' 400,
+      'GRAD' 0;
   }
 
   .filled {
     font-variation-settings: 'FILL' 1;
+  }
+
+  .rounded.filled {
+    font-variation-settings:
+      'FILL' 1,
+      'opsz' 24,
+      'wght' 400,
+      'GRAD' 0;
+  }
+
+  md-icon svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+  }
+
+  md-ripple {
+    --md-ripple-hover-color: currentColor;
+    --md-ripple-pressed-color: currentColor;
   }
 
   .status {
@@ -87,9 +112,40 @@ export const styles = css`
     flex-shrink: 0;
   }
 
-  .topbar > .actions md-icon-button {
+  .actions md-icon-button {
     margin-inline: 4px;
+    overflow: hidden;
     --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .actions md-icon {
+    transition: rotate 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .menu-open md-icon {
+    rotate: 90deg;
+  }
+
+  .back {
+    flex-shrink: 0;
+    margin-inline: 16px 12px;
+    --md-filled-tonal-icon-button-container-color: var(
+      --md-sys-color-surface-container-highest
+    );
+    --md-filled-tonal-icon-button-icon-color: var(--md-sys-color-on-surface);
+    --md-filled-tonal-icon-button-hover-icon-color: var(
+      --md-sys-color-on-surface
+    );
+    --md-filled-tonal-icon-button-pressed-icon-color: var(
+      --md-sys-color-on-surface
+    );
+    --md-filled-tonal-icon-button-focus-icon-color: var(
+      --md-sys-color-on-surface
+    );
+  }
+
+  .back:dir(rtl) md-icon {
+    transform: scaleX(-1);
   }
 
   .topbar--no-nav {
@@ -134,15 +190,20 @@ export const styles = css`
   }
 
   .large-title {
+    flex-shrink: 0;
     overflow: hidden;
-    height: calc(
-      (1 - var(--_collapse, 0)) * (52px + var(--_title-lines, 1) * 36px)
-    );
+    height: calc(52px + var(--_title-lines, 1) * 36px);
     display: flex;
     align-items: flex-end;
     padding: 0 16px 16px;
     font: 400 28px / 36px var(--_font);
     opacity: calc(1 - var(--_title-opacity, 0));
+  }
+
+  .topbar--large .large-title {
+    height: calc(
+      (1 - var(--_collapse, 0)) * (52px + var(--_title-lines, 1) * 36px)
+    );
   }
 
   .large-title__text {
@@ -167,6 +228,12 @@ export const styles = css`
     --md-filled-field-top-space: 12px;
     --md-filled-field-bottom-space: 12px;
     --md-filled-text-field-leading-icon-color: var(--md-sys-color-on-surface);
+    border-radius: 24px;
+    transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .search:focus-within {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
   }
 
   .topbar--no-nav .search {
@@ -184,6 +251,7 @@ export const styles = css`
     position: relative;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
     scrollbar-width: none;
   }
 
@@ -202,15 +270,67 @@ export const styles = css`
     z-index: 1;
   }
 
-  .fab {
+  .floating {
     position: absolute;
-    inset-inline-end: 16px;
+    inset-inline: 16px;
     bottom: calc(16px + var(--_bottom-bar));
     z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
   }
 
-  :host([data-framed]) .fab {
+  :host([data-framed]) .floating {
     bottom: calc(16px + var(--_system-nav));
+  }
+
+  .floating > * {
+    pointer-events: auto;
+  }
+
+  .fab {
+    align-self: flex-end;
+  }
+
+  .snackbar {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 600px;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 4px 8px 4px 16px;
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+    background: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    font: 400 14px / 20px var(--_font);
+    letter-spacing: 0.25px;
+  }
+
+  .snackbar > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .snackbar > button {
+    all: unset;
+    position: relative;
+    box-sizing: border-box;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    font: 500 14px / 40px var(--_font);
+    color: var(--md-sys-color-inverse-primary);
+  }
+
+  .snackbar > button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 
   .bottom {
@@ -249,6 +369,8 @@ export const styles = css`
   }
 
   .navbar__indicator {
+    position: relative;
+    overflow: hidden;
     width: 56px;
     height: 32px;
     border-radius: 16px;
@@ -264,6 +386,14 @@ export const styles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .navbar--icons .navbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .navbar__item[aria-current='page'] {
@@ -285,7 +415,8 @@ export const styles = css`
     color: var(--md-sys-color-on-surface);
   }
 
-  .sysnav--under-bar {
+  .sysnav--under-bar,
+  :host([kind='standalone'][data-bottom]) .sysnav {
     background: var(--md-sys-color-surface-container);
   }
 
@@ -440,6 +571,8 @@ export const styles = css`
   }
 
   .rail__indicator {
+    position: relative;
+    overflow: hidden;
     width: 56px;
     height: 32px;
     border-radius: 16px;
@@ -472,6 +605,8 @@ export const styles = css`
   }
 
   .rail--expanded .rail__item {
+    position: relative;
+    overflow: hidden;
     width: auto;
     min-height: 56px;
     padding: 0 24px 0 16px;
@@ -541,6 +676,8 @@ export const styles = css`
 
   .drawer__item {
     all: unset;
+    position: relative;
+    overflow: hidden;
     box-sizing: border-box;
     height: 56px;
     border-radius: 28px;
@@ -723,6 +860,8 @@ export const styles = css`
 
   .menu__item {
     all: unset;
+    position: relative;
+    overflow: hidden;
     box-sizing: border-box;
     width: 100%;
     height: 48px;
@@ -740,6 +879,53 @@ export const styles = css`
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 
+  :host([interactive]) .content {
+    scroll-behavior: smooth;
+  }
+
+  :host([interactive]) .back {
+    animation: back-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  :host([interactive]) .action {
+    animation: action-in min(400ms + var(--_i, 0) * 100ms, 700ms)
+      cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  @keyframes back-in {
+    from {
+      opacity: 0;
+      translate: -100% 0;
+      scale: 0.8;
+    }
+  }
+  @keyframes action-in {
+    from {
+      opacity: 0;
+      translate: 100% 0;
+      scale: 0.8;
+    }
+  }
+  :host([interactive]) .search md-icon-button[slot='trailing-icon'] {
+    animation: clear-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  @keyframes clear-in {
+    from {
+      opacity: 0;
+      scale: 0.88;
+    }
+  }
+  :host([interactive]) .snackbar {
+    animation: snackbar-in 150ms cubic-bezier(0, 0, 0.2, 1) both;
+  }
+
+  @keyframes snackbar-in {
+    from {
+      opacity: 0;
+      scale: 0.8;
+    }
+  }
   :host([interactive]) .scrim {
     animation: fade-in 250ms linear both;
   }
@@ -798,6 +984,13 @@ export const styles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    :host([interactive]) .content {
+      scroll-behavior: auto;
+    }
+    :host([interactive]) .back,
+    :host([interactive]) .action,
+    :host([interactive]) .search md-icon-button[slot='trailing-icon'],
+    :host([interactive]) .snackbar,
     :host([interactive]) .scrim,
     :host([interactive]) .sheet,
     :host([interactive]) .modal-drawer,
@@ -809,7 +1002,9 @@ export const styles = css`
     :host([interactive]) .title__text {
       animation: none;
     }
-    .rail {
+    .rail,
+    .search,
+    .actions md-icon {
       transition: none;
     }
   }

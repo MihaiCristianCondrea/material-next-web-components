@@ -4,7 +4,7 @@ name: Android preview
 description: "One declaration per app: the App Toolkit shell (app bars, bar, rail or drawer, insets, sheets) drawn around each marketing screen's content."
 category: marketing
 icon: smartphone
-status: experimental
+status: stable
 tagName: mnw-android-screen
 importPath: material-next-web-components/marketing.js
 order: 145
@@ -28,11 +28,11 @@ Which controls appear is decided by `previewChrome()`, never by a screen, follow
 | Expanded rail (840 dp)     | Rail, collapsed or expanded  | No menu               | Expand or collapse         |
 | Permanent drawer (1200 dp) | Drawer with the tabs         | No menu               | None                       |
 
-A destination is a tab's `root`, a `child` pushed onto the tab, or a `page` such as settings or help. A child keeps the navigation bar and marks no tab. A page covers the navigation bar on a phone and opens beside the rail or drawer on wider windows. Both show Back.
+A destination is a tab's `root`, a `child` pushed onto the tab, a `page` such as settings or help, or a `standalone` screen such as onboarding, which has no app bar or navigation. A child keeps the navigation bar and marks no tab. A page covers the navigation bar on a phone and opens beside the rail or drawer on wider windows. Both show Back, except a page that the navigation beside it lists: with `entry`, its entry is marked and Back is not needed.
 
 The app bar on a tab's root names the app until the navigation beside it names the app, as an expanded rail or the permanent drawer does. From then on it names the tab. A child or page names itself through `title`, which also overrides the shell's title anywhere. When the title changes, the new one fades in, and an expanding rail shows its name and labels once it has opened.
 
-The overflow button appears on a tab's root when the app declares overflow entries, beside any actions the destination adds. An expanded rail stays expanded when another tab or entry opens.
+The overflow button appears on a tab's root when the app declares overflow entries, beside any actions the destination adds. A page has none unless it brings its own `menu`. An expanded rail stays expanded when another tab or entry opens.
 
 ## Live demo
 
@@ -79,7 +79,7 @@ render(s) {
 
 Icons are Material Symbols names. `{name, rounded: true}` draws one from Material Symbols Rounded, which the page must load (`material-symbols/rounded.css`) as it loads Outlined.
 
-The drawer, rail and menu state lives in the screen's own state as `drawerOpen`, `railExpanded`, `railOpen` and `overflowOpen`, so a preset or a URL (`state={"drawerOpen":true}`) can open them. A tab opens its `screen` (default: its id) with `go()`. An entry without `screen` is a page the preview does not draw: it is drawn like the app draws it, carries `data-preview-only` and the title "Not part of this preview", and only closes the navigation.
+The drawer, rail and menu state lives in the screen's own state as `drawerOpen`, `railExpanded`, `railOpen` and `overflowOpen`, so a preset or a URL (`state={"drawerOpen":true}`) can open them. A tab opens its `screen` (default: its id) with `go()`. An entry can open a `screen`, one of the app's `overlays`, a web page (`href`), or call `onSelect`. An entry with none of them is a page the preview does not draw: it is drawn like the app draws it, carries `data-preview-only` and the title "Not part of this preview", and only closes the navigation.
 
 ## Product identity
 
@@ -99,7 +99,7 @@ Assets stay in the app. The identity holds their paths and resolves them through
 
 ### App Toolkit presets
 
-`toolkitFooter({updates?, screens?})` and `supportUs({screen?})` are the App Toolkit library's own entries, as `ToolkitDrawer.kt` and `overflow { supportUs() }` declare them: Settings, Help & feedback, Updates (omit with `updates: false` when the app has no changelog) and Share, and Support the app. An app on App Toolkit declares only its tabs and its own entries; their pages are the library's, so they close the navigation unless the app maps one to a screen it draws.
+`toolkitFooter({updates?, screens?, overlays?})` and `supportUs({screen?})` are the App Toolkit library's own entries, as `ToolkitDrawer.kt` and `overflow { supportUs() }` declare them: Settings, Help & feedback, Updates (omit with `updates: false` when the app has no changelog) and Share, and Support the app. An app on App Toolkit declares only its tabs and its own entries. [App Toolkit screens](../../guides/toolkit/) draws the pages these entries open.
 
 ## Overlays
 
@@ -109,9 +109,14 @@ Assets stay in the app. The identity holds their paths and resolves them through
 - The content behind it is `inert`; focus moves into it when it opens and back to what opened it when it closes.
 - Escape, the system Back button and the scrim close the topmost layer: the overflow menu, then the drawer or modal rail, then the overlay (`onDismiss`).
 
+`overlay.over` is a second overlay on top of the first, such as a time picker over a sheet. An overlay any screen can open, such as a changelog, belongs to the app: declare it in `overlays` and give an entry its name as `overlay`. It opens from the state, `appOverlay`, over whatever is showing.
+
+`snackbar: {message, action?, onAction?, onDismiss?}` shows a message above the navigation bar until it is dismissed.
+
 ## Scrolling, bottom bars and lists
 
 - `bottom` is the destination's own bottom bar (`Scaffold`'s `bottomBar`): an action row or a message field between the content and the navigation bar. Beside a rail it keeps clear of the system navigation.
+- `topBar: 'large'` puts a large title above the content, which scrolls away under the app bar as it collapses.
 - `collapse` (0 to 1) drives a large app bar for a screen that scrolls from its state, so a capture of any position is deterministic. Without it the bar follows the content's own scrolling, and `onScroll` reports the position (`scrollTop`, `scrollHeight`, `clientHeight`, `collapseHeight`) for a screen that follows it, such as reading progress.
 - `scrollPosition` starts the content scrolled, for a capture of a scrolled screen. `titleLines` lets a large title wrap before it ellipsises.
 - `hideNavigationBar` hides the navigation bar on scroll (`HideOnScrollBottomBar`) and gives its inset back to the content.

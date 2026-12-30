@@ -5,7 +5,11 @@ import {format, resolveConfig} from 'prettier';
 const formatOptions = await resolveConfig('package.json');
 
 const outputs = [
-  {input: 'src/site-footer.scss', output: 'src/site-footer-styles.ts', lit: true},
+  {
+    input: 'src/site-footer.scss',
+    output: 'src/site-footer-styles.ts',
+    lit: true,
+  },
   {
     input: 'src/material-next-home.scss',
     output: 'src/material-next-home-styles.ts',
@@ -50,12 +54,15 @@ const outputs = [
   {input: 'docs-src/docs.scss', output: 'docs-src/docs.css', lit: false},
 ];
 
-// Marketing, launcher, app shell and theme modules compile every non-partial stylesheet next to
-// its element.
+// The modules compile every non-partial stylesheet next to its element.
 const modules = await Promise.all(
-  ['src/marketing', 'src/launcher', 'src/app-shell', 'src/theme'].map((dir) =>
-    readdir(dir, {recursive: true, withFileTypes: true})
-  )
+  [
+    'src/marketing',
+    'src/launcher',
+    'src/app-shell',
+    'src/theme',
+    'src/toolkit',
+  ].map((dir) => readdir(dir, {recursive: true, withFileTypes: true}))
 );
 for (const entry of modules.flat()) {
   if (!entry.isFile() || !entry.name.endsWith('.scss')) continue;
@@ -65,6 +72,8 @@ for (const entry of modules.flat()) {
     input,
     output: input.replace(/\.scss$/, '-styles.ts'),
     lit: true,
+    // The toolkit's rules go on the page, where the hub already styles the scrollbars.
+    scrollbars: !input.startsWith('src/toolkit/'),
   });
 }
 
@@ -86,12 +95,19 @@ for (const item of outputs) {
       .replace(/\\/g, '\\\\')
       .replace(/`/g, '\\`')
       .replace(/\$\{/g, '\\${');
+    const withScrollbars = item.scrollbars !== false;
     await writeFormatted(
       item.output,
       `/**\n * @license\n * SPDX-License-Identifier: BSD-3-Clause\n *\n * Generated from ${relative(
         dirname(item.output),
         item.input
-      )}.\n * Do not edit directly; run npm run build:scss.\n */\n\nimport {css} from 'lit';\nimport {scrollbarStyles} from '${scrollbarPath}';\n\nexport const styles = css\`\n\${scrollbarStyles}\n${cssText}\`;\n`
+      )}.\n * Do not edit directly; run npm run build:scss.\n */\n\nimport {css} from 'lit';\n${
+        withScrollbars
+          ? `import {scrollbarStyles} from '${scrollbarPath}';\n`
+          : ''
+      }\nexport const styles = css\`\n${
+        withScrollbars ? '${scrollbarStyles}\n' : ''
+      }${cssText}\`;\n`
     );
   } else {
     await writeFormatted(

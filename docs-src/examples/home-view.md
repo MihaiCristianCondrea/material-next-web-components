@@ -4,7 +4,7 @@ name: Home view
 description: A ready-made documentation home with an introduction, a Get started action and a built-in examples view.
 category: components
 icon: home
-status: experimental
+status: stable
 tagName: mnw-home
 importPath: material-next-web-components/material-next-home.js
 order: 40

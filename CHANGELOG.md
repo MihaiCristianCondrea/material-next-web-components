@@ -1,6 +1,37 @@
 # Changelog
 
-Last updated: November 7, 2026.
+Last updated: December 30, 2026.
+
+---
+
+# December 30, 2026
+
+**Version:** `0.3.0`
+
+### Added
+
+- App Toolkit screens in `toolkit.js`. `defineToolkit()` makes onboarding, settings with their pages, help, support and the changelog sheet for an app's marketing previews, and the drawer and menu entries that open them. An app gives its version, palettes, questions and changelog, adds its own settings rows and onboarding pages, and can replace any word.
+- The parts those screens are built from, for the app's own: preference rows, buttons, switches, segmented buttons, dialogs, the theme and palette pickers, and the loading, empty and error states, with `phasePresets()` to review them.
+- App Toolkit's motion: `entrance()` fades and lifts components in one after another when a screen opens, and Compose's springs are CSS easings in three tempos.
+- `<mnw-pager>`, `<mnw-page-indicator>` and `<mnw-confetti>`.
+- Back in a preview returns to the screen that opened this one, as it was left. `ScreenHost` has `open()`, `returnTo()` and `back()`, and a screen gets `back()`.
+- `state.session` goes along to every screen that opens. Its `appearance` recolours the preview: light or dark, a palette, a wallpaper variant, black surfaces.
+- The Android preview draws standalone screens without navigation, a snackbar, a dialog over a sheet, a page's own overflow menu, and pages marked in the rail or drawer that lists them. An app declares overlays that any screen can open, and an entry can open one, a web page, or call a function.
+- A presets group with `reset` returns the screen to its defaults before each preset.
+- Tabs take a `shortLabel` for the navigation bar and the collapsed rail, and icons take their own paths and color.
+
+### Changed
+
+- Every documented element and API is stable: a breaking change comes only in a major version. The documentation layout elements stay internal candidates.
+- Large titles scroll with the content and fade into the app bar, as App Toolkit's do.
+- Dependencies are up to date.
+
+### Fixed
+
+- A choice whose value is empty shows as none in the prototype panel, instead of a chip without a name.
+- A code block with long lines scrolls with the keyboard.
+- An icon from Material Symbols Rounded falls back to Outlined when a page loads only that font.
+- A screen card's name is a second-level heading, so the gallery's headings are in order, and the prototype page has a main landmark.
 
 ---
 

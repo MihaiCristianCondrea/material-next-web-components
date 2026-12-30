@@ -52,6 +52,16 @@ for (const name of Object.keys(theme)) {
   }
 }
 
+const toolkit = await import(pathToFileURL('dist/toolkit/index.js').href);
+const toolkitPage = read('docs-src/guides/toolkit.md');
+for (const name of Object.keys(toolkit)) {
+  if (!new RegExp(`\`${name}\\b`).test(toolkitPage)) {
+    problems.push(
+      `toolkit.js exports ${name}, missing from docs-src/guides/toolkit.md`
+    );
+  }
+}
+
 const pages = [
   ...readdirSync('docs-src/examples').map((f) => join('docs-src/examples', f)),
   ...readdirSync('docs-src/guides').map((f) => join('docs-src/guides', f)),
@@ -121,5 +131,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Documentation coverage: ${Object.keys(marketing).length} marketing, ${Object.keys(launcher).length} launcher, ${Object.keys(appShell).length} app shell and ${Object.keys(theme).length} theme exports, every element and package export documented, ${used.size} demos wired.`
+  `Documentation coverage: ${Object.keys(marketing).length} marketing, ${Object.keys(launcher).length} launcher, ${Object.keys(appShell).length} app shell, ${Object.keys(theme).length} theme and ${Object.keys(toolkit).length} toolkit exports, every element and package export documented, ${used.size} demos wired.`
 );

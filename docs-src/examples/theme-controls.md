@@ -4,7 +4,7 @@ name: Theme controls
 description: A palette button and theme controls that generate Material 3 color roles from one source color, with a reusable HCT color picker and a saved preference.
 category: components
 icon: palette
-status: experimental
+status: stable
 tagName:
   [mnw-theme-button, mnw-theme-controls, mnw-color-picker, mnw-hct-slider]
 importPath: material-next-web-components/theme.js

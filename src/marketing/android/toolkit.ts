@@ -7,9 +7,9 @@ import type {PreviewEntry} from './preview-app.js';
 
 /**
  * The App Toolkit library's own navigation entries, so every app built on it declares them as its
- * Kotlin graph does and they read the same in every preview. Their pages (settings, help, support)
- * are the library's, which the marketing previews do not draw: each entry only closes the
- * navigation, marked "Not part of this preview". An app that draws one passes its `screen`.
+ * Kotlin graph does and they read the same in every preview. On their own they only close the
+ * navigation, marked "Not part of this preview"; an app that draws their pages passes the `screens`.
+ * `defineToolkit()` in the toolkit module draws them all and passes them itself.
  */
 
 /**
@@ -19,11 +19,14 @@ import type {PreviewEntry} from './preview-app.js';
 export const toolkitFooter = ({
   updates = true,
   screens = {},
+  overlays = {},
 }: {
   /** The app passes `onShowUpdates` (it has a changelog). */
   updates?: boolean;
   /** Marketing screens that draw these pages, by entry id. */
   screens?: Partial<Record<'settings' | 'help' | 'updates' | 'share', string>>;
+  /** The app's `overlays` that draw them over the current screen, by entry id. */
+  overlays?: Partial<Record<'updates' | 'share', string>>;
 } = {}): PreviewEntry[] => {
   const entries: PreviewEntry[] = [
     // The library draws Settings and Share with its own rounded drawables (anim_settings, anim_share).
@@ -43,7 +46,12 @@ export const toolkitFooter = ({
   });
   return entries.map((entry) => {
     const screen = screens[entry.id as keyof typeof screens];
-    return screen ? {...entry, screen} : entry;
+    const overlay = overlays[entry.id as keyof typeof overlays];
+    return {
+      ...entry,
+      ...(screen ? {screen} : {}),
+      ...(overlay ? {overlay} : {}),
+    };
   });
 };
 

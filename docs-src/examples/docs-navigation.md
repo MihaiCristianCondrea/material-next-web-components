@@ -6,7 +6,11 @@ category: layout
 icon: menu_book
 status: internal
 tagName: [mnw-docs-vertical-tabs, mnw-docs-table-of-contents]
-importPath: [material-next-web-components/docs-vertical-tabs.js, material-next-web-components/docs-table-of-contents.js]
+importPath:
+  [
+    material-next-web-components/docs-vertical-tabs.js,
+    material-next-web-components/docs-table-of-contents.js,
+  ]
 order: 210
 ---
 

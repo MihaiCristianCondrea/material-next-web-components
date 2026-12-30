@@ -202,6 +202,7 @@ export class MaterialNextProductLauncher extends LitElement {
     this.open = false;
   }
 
+  /** Opens the panel, or closes it. */
   toggle() {
     this.open = !this.open;
   }

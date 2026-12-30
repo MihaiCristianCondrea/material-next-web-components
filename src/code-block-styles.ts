@@ -92,6 +92,11 @@ export const styles = css`
     background: var(--mnw-code-background);
   }
 
+  pre:focus-visible {
+    outline: 2px solid var(--mnw-code-on-background);
+    outline-offset: -4px;
+  }
+
   code {
     color: var(--mnw-code-on-background);
     font-family: 'Google Sans Code', ui-monospace, monospace;

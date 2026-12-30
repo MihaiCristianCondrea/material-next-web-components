@@ -60,7 +60,7 @@ module.exports = function (data) {
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <mnw-docs-shell>
-      <mnw-docs-top-app-bar slot="nav">
+      <mnw-docs-top-app-bar slot="nav" role="banner">
         <a slot="leading" class="brand" href="${to('/')}">
           <img class="brand-mark" src="${to('/logo.svg')}" alt="" width="32" height="32">
           <span class="brand-title">${escapeHtml(site.name)}</span>

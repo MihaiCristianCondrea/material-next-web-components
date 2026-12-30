@@ -203,6 +203,9 @@ export const mountMarketingGallery = ({
           ...options,
           // A card's buttons that open another screen open it in the prototype.
           onGo: (target, state) => open(hrefFor(target, state)),
+          onBack: (fallback) => {
+            if (fallback) open(hrefFor(fallback));
+          },
         })
       );
     }

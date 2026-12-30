@@ -49,7 +49,7 @@ const codeBlock = (language, code, {copy = true, label} = {}) => {
   const text = String(code).replace(/\n$/, '');
   return `<mnw-code-block language="${escapeHtml(label ?? language)}"${
     copy ? ' copy' : ''
-  } code="${oneLine(escapeHtml(text))}"><pre class="code-fallback"><code>${oneLine(
+  } code="${oneLine(escapeHtml(text))}"><pre class="code-fallback" tabindex="0"><code>${oneLine(
     escapeHtml(text)
   )}</code></pre></mnw-code-block>`;
 };

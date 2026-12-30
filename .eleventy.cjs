@@ -37,6 +37,14 @@ module.exports = function (eleventyConfig) {
     md.renderer.rules.table_open = () =>
       '<div class="table-wrap" role="region" tabindex="0" aria-label="Table"><table>\n';
     md.renderer.rules.table_close = () => '</table></div>\n';
+    // A column without a heading has an empty cell, not an empty header.
+    const header = (part) => (tokens, index, options, env, self) => {
+      const text = tokens[part === 'open' ? index + 1 : index - 1];
+      if (!text.content) tokens[index].tag = 'td';
+      return self.renderToken(tokens, index, options);
+    };
+    md.renderer.rules.th_open = header('open');
+    md.renderer.rules.th_close = header('close');
     md.renderer.rules.fence = (tokens, index) => {
       const token = tokens[index];
       const language = token.info.trim().split(/\s+/)[0] || 'text';

@@ -5,6 +5,7 @@
 
 import {html, render} from 'lit';
 import {keyed} from 'lit/directives/keyed.js';
+import {isDarkAppearance, type ScreenAppearance} from '../domain/appearance.js';
 import {
   CAPTURED_PALETTE,
   resolvePalette,
@@ -17,6 +18,7 @@ import type {
   ScreenState,
 } from '../domain/screen.js';
 import {windowOf, type WindowSpec} from '../domain/windows.js';
+import {applyAppearance} from '../ui/color-schemes.js';
 import '../ui/device-frame.js';
 
 export interface ScreenHostOptions {
@@ -34,6 +36,8 @@ export interface ScreenHostOptions {
   fill?: boolean;
   /** Navigation out of the screen. Without it the host loads the target itself. */
   onGo?: (id: string, state: ScreenState | undefined, host: ScreenHost) => void;
+  /** Navigation back. Without it the host returns to the screen it came from itself. */
+  onBack?: (fallback: string | undefined, host: ScreenHost) => void;
   /** After set() and reset(), for panels that show the state. load() and go() do not call it. */
   onChange?: (host: ScreenHost) => void;
 }
@@ -64,10 +68,19 @@ const startClock = () => {
   if (!frameId) frameId = requestAnimationFrame(loop);
 };
 
+/** How many screens Back can return through. */
+const HISTORY_LIMIT = 20;
+
+/** What an app keeps while it is open, whichever screen shows: handed over by `go()` and `back()`. */
+const sessionOf = (state: ScreenState): ScreenState =>
+  state.session ? {session: state.session} : {};
+
 /**
- * Hosts one live screen in an element: owns its state, passes it `set()` and
- * `go()`, applies the palette and theme to the element, and draws the device
- * frame around it when asked.
+ * Hosts one live screen in an element: owns its state, passes it `set()`, `go()` and `back()`, applies the palette
+ * and theme to the element, and draws the device frame around it when asked.
+ *
+ * `state.session` belongs to the app rather than to one screen: it goes along to every screen opened or returned to.
+ * Its `appearance` (a `ScreenAppearance`) recolours the preview, as the app's theme settings recolour the app.
  */
 export class ScreenHost {
   readonly el: HTMLElement;
@@ -76,6 +89,7 @@ export class ScreenHost {
   private readonly registry: ScreenRegistry;
   private readonly opts: Omit<ScreenHostOptions, 'registry' | 'id' | 'state'>;
   private visible = true;
+  private history: Array<{id: string; state: ScreenState}> = [];
   private observer?: IntersectionObserver;
 
   constructor(
@@ -113,8 +127,28 @@ export class ScreenHost {
     this.draw();
   }
 
+  /** Loads another screen over this one, which `back()` returns to. */
+  open(id: string, state?: ScreenState) {
+    if (this.screen) this.history.push({id: this.screen.id, state: this.state});
+    if (this.history.length > HISTORY_LIMIT) this.history.shift();
+    this.el.dataset.navigated = 'forward';
+    this.load(id, state);
+  }
+
+  /** Returns to the screen that opened this one, as it was left, or loads `fallback`. Returns whether it did. */
+  returnTo(fallback?: string) {
+    const last = this.history.pop();
+    const id = last?.id ?? fallback;
+    if (!id) return false;
+    this.el.dataset.navigated = 'back';
+    this.load(id, {...last?.state, ...sessionOf(this.state)});
+    return true;
+  }
+
   reset() {
     if (!this.screen) return;
+    this.history = [];
+    delete this.el.dataset.navigated;
     this.load(this.screen.id);
     this.opts.onChange?.(this);
   }
@@ -130,16 +164,23 @@ export class ScreenHost {
   }
 
   set = (patch: ScreenState | ((state: ScreenState) => ScreenState)) => {
-    Object.assign(
-      this.state,
-      typeof patch === 'function' ? patch(this.state) : patch
-    );
+    const next = typeof patch === 'function' ? patch(this.state) : patch;
+    Object.assign(this.state, next);
+    if ('session' in next) this.applyTheme();
     this.draw();
     this.opts.onChange?.(this);
   };
 
-  go = (id: string, state?: ScreenState) =>
-    this.opts.onGo ? this.opts.onGo(id, state, this) : this.load(id, state);
+  go = (id: string, state?: ScreenState) => {
+    const next = {...sessionOf(this.state), ...state};
+    if (this.opts.onGo) this.opts.onGo(id, next, this);
+    else this.open(id, next);
+  };
+
+  back = (fallback?: string) => {
+    if (this.opts.onBack) this.opts.onBack(fallback, this);
+    else this.returnTo(fallback);
+  };
 
   /** One clock step. Called by the shared loop. */
   step(dt: number) {
@@ -172,15 +213,29 @@ export class ScreenHost {
     }
   }
 
+  /** The look chosen inside the app, over the preview's own. */
+  private get appearance() {
+    return (this.state.session as {appearance?: ScreenAppearance} | undefined)
+      ?.appearance;
+  }
+
+  private get dark() {
+    return isDarkAppearance(this.appearance, this.opts.theme === 'dark');
+  }
+
   private applyTheme() {
-    const palette = resolvePalette(
-      this.opts.palette ?? CAPTURED_PALETTE,
-      this.screen?.palette
-    );
+    const {appearance, dark} = this;
+    const palette =
+      appearance?.palette ??
+      resolvePalette(
+        this.opts.palette ?? CAPTURED_PALETTE,
+        this.screen?.palette
+      );
     if (palette) this.el.dataset.palette = palette;
     else delete this.el.dataset.palette;
-    if (this.opts.theme === 'dark') this.el.dataset.theme = 'dark';
+    if (dark) this.el.dataset.theme = 'dark';
     else delete this.el.dataset.theme;
+    applyAppearance(this.el, appearance, {palette, dark});
     this.el.classList.toggle(
       'mnw-mount--fill',
       !!this.opts.fill && !this.opts.frame
@@ -203,6 +258,8 @@ export class ScreenHost {
       showAds,
       set: this.set,
       go: this.go,
+      back: this.back,
+      dark: this.dark,
       navType,
     });
     const device = windowOf(win).device;
@@ -210,7 +267,7 @@ export class ScreenHost {
       this.opts.frame && device
         ? html`<mnw-device-frame
             device=${device}
-            tone=${this.opts.theme ?? 'light'}
+            tone=${this.dark ? 'dark' : 'light'}
             >${tpl}</mnw-device-frame
           >`
         : tpl;

@@ -14,7 +14,11 @@ import '@material/web/select/select-option.js';
 import '@material/web/slider/slider.js';
 import '@material/web/switch/switch.js';
 import {html, nothing} from 'lit';
-import type {ScreenControl, ScreenState} from '../domain/screen.js';
+import {
+  presetPatch,
+  type ScreenControl,
+  type ScreenState,
+} from '../domain/screen.js';
 
 /**
  * Lit templates for hub controls, built only from Material Web components.
@@ -112,11 +116,15 @@ const withExtra = (
     : (control.patch ?? {})),
 });
 
-/** A screen's tweak panel from its `controls`. `apply(patch)` updates the screen. */
+/**
+ * A screen's tweak panel from its `controls`. `apply(patch)` updates the screen; `defaults` is what a preset group
+ * with `reset` goes back to.
+ */
 export const controlPanel = (
   controls: readonly ScreenControl[],
   state: ScreenState,
-  apply: (patch: ScreenState) => void
+  apply: (patch: ScreenState) => void,
+  defaults: ScreenState = {}
 ) =>
   controls.map((c) => {
     if (c.type === 'presets') {
@@ -127,7 +135,7 @@ export const controlPanel = (
             ([label, patch]) =>
               html`<md-assist-chip
                 label=${label}
-                @click=${() => apply(patch)}
+                @click=${() => apply(presetPatch({controls: [...controls], defaults}, c, patch))}
               ></md-assist-chip>`
           )}
         </md-chip-set>
@@ -137,7 +145,7 @@ export const controlPanel = (
       return html`<div class="control">
         <div class="control__label">${c.label}</div>
         ${chips(
-          c.options.map((o) => [o, String(o)] as const),
+          c.options.map((o) => [o, String(o) || 'none'] as const),
           state[c.key] as string | number,
           (o) => apply(withExtra(c, o)),
           c.label

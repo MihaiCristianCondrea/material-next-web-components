@@ -1,12 +1,17 @@
 ---
 tags: reference
 name: Docs shell and page
-description: "The page frame of a documentation site: a full-height shell, a sticky top app bar and a centred content column."
+description: 'The page frame of a documentation site: a full-height shell, a sticky top app bar and a centred content column.'
 category: layout
 icon: web
 status: internal
 tagName: [mnw-docs-shell, mnw-docs-top-app-bar, mnw-docs-page]
-importPath: [material-next-web-components/docs-shell.js, material-next-web-components/docs-top-app-bar.js, material-next-web-components/docs-page.js]
+importPath:
+  [
+    material-next-web-components/docs-shell.js,
+    material-next-web-components/docs-top-app-bar.js,
+    material-next-web-components/docs-page.js,
+  ]
 order: 200
 ---
 

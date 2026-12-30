@@ -4,7 +4,7 @@ name: Screen card
 description: A catalog card with a live app screen as its media, per-card theme and navigation toggles, and an Open action.
 category: marketing
 icon: smartphone
-status: experimental
+status: stable
 tagName: mnw-screen-card
 importPath: material-next-web-components/marketing.js
 order: 110
@@ -33,7 +33,7 @@ The card is controlled: the toggles fire `card-theme-toggle` and `card-nav-toggl
 
 ## Accessibility
 
-- The media area is a group named "*heading* live preview"; the screen inside stays interactive.
+- The media area is a group named "_heading_ live preview"; the screen inside stays interactive.
 - The heading links to `href`, as does the Open button; both are keyboard reachable.
 - Each toggle has its own name ("Dark theme for Notes"); the selected state uses a filled icon, not colour alone.
 

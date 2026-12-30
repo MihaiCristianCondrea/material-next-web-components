@@ -1,6 +1,6 @@
 {
   "name": "material-next-web-components",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Material Design web components for product pages, documentation and Android app marketing hubs, built with Lit and Material Web.",
   "main": "dist/material-next-home.js",
   "module": "dist/material-next-home.js",
@@ -65,6 +65,7 @@
     "@web/test-runner": "^1.0.1",
     "@web/test-runner-playwright": "^1.0.2",
     "@webcomponents/webcomponentsjs": "^2.8.1",
+    "axe-core": "^4.14.1",
     "eslint": "^10.17.0",
     "lit": "^3.3.3",
     "lit-analyzer": "^2.0.3",
@@ -149,6 +150,14 @@
     "./theme/*.js": {
       "types": "./dist/theme/*.d.ts",
       "default": "./dist/theme/*.js"
+    },
+    "./toolkit.js": {
+      "types": "./dist/toolkit/index.d.ts",
+      "default": "./dist/toolkit/index.js"
+    },
+    "./toolkit/*.js": {
+      "types": "./dist/toolkit/*.d.ts",
+      "default": "./dist/toolkit/*.js"
     },
     "./package.json": "./package.json",
     "./site-footer.js": {

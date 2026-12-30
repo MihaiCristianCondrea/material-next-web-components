@@ -20,6 +20,7 @@ export * from './domain/product.js';
 export * from './domain/identity.js';
 export * from './domain/screen.js';
 export * from './domain/preview-settings.js';
+export * from './domain/appearance.js';
 export * from './domain/windows.js';
 export * from './domain/pixel.js';
 
@@ -32,6 +33,7 @@ export * from './ui/hub-document.js';
 export * from './ui/options.js';
 export * from './ui/controls.js';
 export * from './ui/badges.js';
+export * from './ui/color-schemes.js';
 export * from './ui/device-frame.js';
 export * from './ui/marketing-top-app-bar.js';
 export * from './ui/preview-controls.js';

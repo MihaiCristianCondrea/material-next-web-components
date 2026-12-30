@@ -24,6 +24,7 @@ import screenCard from './screen-card.js';
 import screenHost from './screen-host.js';
 import screenInspector from './screen-inspector.js';
 import themeControls from './theme-controls.js';
+import toolkit from './toolkit.js';
 
 type Demo = (root: HTMLElement) => void | (() => void);
 
@@ -45,6 +46,7 @@ const demos: Record<string, Demo> = {
   'screen-host': screenHost,
   'screen-inspector': screenInspector,
   'theme-controls': themeControls,
+  toolkit,
 };
 
 export const DEMO_IDS = Object.keys(demos);

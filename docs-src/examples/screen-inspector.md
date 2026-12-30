@@ -4,7 +4,7 @@ name: Screen inspector
 description: "The prototype page's side panel: the screen picker, view options, and each screen's own controls and presets."
 category: marketing
 icon: tune
-status: experimental
+status: stable
 tagName: mnw-screen-inspector
 importPath: material-next-web-components/marketing.js
 order: 170
@@ -22,11 +22,11 @@ order: 170
 
 ## Screen controls
 
-A screen's `controls` become the panel's last section. Each control edits one state key (`key`), except presets, which apply a whole patch. `patch` adds more state to every change.
+A screen's `controls` become the panel's last section. Each control edits one state key (`key`), except presets, which apply a whole patch. `patch` adds more state to every change. A presets group with `reset` returns the screen to its defaults before each preset, for presets that each show a whole state.
 
 | `type`                      | Shows                   | Fields                                                    |
 | --------------------------- | ----------------------- | --------------------------------------------------------- |
-| `'presets'`                 | Assist chips            | `label`, `options: [label, patch][]`                      |
+| `'presets'`                 | Assist chips            | `label`, `options: [label, patch][]`, `reset?`            |
 | `'choice'`                  | Filter chips            | `key`, `label`, `options: (string \| number)[]`, `patch?` |
 | `'toggle'`                  | A switch                | `key`, `label`, `patch?`                                  |
 | `'slider'` or anything else | A slider with its value | `key`, `label`, `min`, `max`, `step?`, `unit?`, `patch?`  |

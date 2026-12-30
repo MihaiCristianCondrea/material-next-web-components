@@ -6,6 +6,7 @@
 import {
   definePreviewApp,
   type PreviewApp,
+  type PreviewAppConfig,
   type PreviewEntry,
   type PreviewTab,
 } from '../android/preview-app.js';
@@ -84,6 +85,8 @@ export interface ProductIdentityConfig {
   };
   colors?: IdentityColors;
   destinations: IdentityDestinations;
+  /** What entries open over the current screen (`PreviewEntry.overlay`), such as `defineToolkit().overlays`. */
+  overlays?: PreviewAppConfig['overlays'];
   links?: {repository?: string; privacy?: string; codeOfConduct?: string};
   /** How the Android preview draws the system around the app. */
   preview?: {statusBar?: 'clock' | 'blank'};
@@ -150,6 +153,7 @@ export const defineProductIdentity = (
     // Resolved on every render, so a base set after the identity loads still applies.
     logo: () => asset(logo),
     ...config.destinations,
+    overlays: config.overlays,
     statusBar: config.preview?.statusBar,
   });
   const brand = config.fonts?.brand;

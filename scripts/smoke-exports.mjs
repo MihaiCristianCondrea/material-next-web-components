@@ -13,6 +13,7 @@ const entries = [
   'launcher/index.js',
   'app-shell/index.js',
   'theme/index.js',
+  'toolkit/index.js',
 ];
 
 for (const entry of entries) {

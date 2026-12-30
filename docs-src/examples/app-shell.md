@@ -4,7 +4,7 @@ name: App shell
 description: "The frame of a web app or admin console: a navigation drawer that is modal or permanent by width, a top app bar with the screen's title and actions, and the screen."
 category: components
 icon: dashboard
-status: experimental
+status: stable
 tagName: [mnw-app-shell, mnw-navigation-item]
 importPath: material-next-web-components/app-shell.js
 order: 45

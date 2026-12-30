@@ -84,25 +84,25 @@ export const styles = css`
     gap: 12px;
   }
 
-  h3 {
+  h2 {
     margin: 0;
     min-width: 0;
     font: 500 18px / 24px var(--_hub-font);
     letter-spacing: 0;
   }
 
-  h3 a {
+  h2 a {
     color: var(--mnw-hub-text);
     text-decoration: none;
     border-radius: 4px;
     outline: none;
   }
 
-  h3 a:hover {
+  h2 a:hover {
     color: var(--mnw-hub-accent);
   }
 
-  h3 a:focus-visible {
+  h2 a:focus-visible {
     outline: 2px solid var(--mnw-hub-accent);
     outline-offset: 2px;
   }

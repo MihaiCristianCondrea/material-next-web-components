@@ -107,7 +107,7 @@ export class MaterialNextCodeBlock extends LitElement {
           }
           <span class="copy-status" aria-live="polite">${this.copyStatus}</span>
         </figcaption>
-        <pre><code class="language-${
+        <pre tabindex="0"><code class="language-${
           this.normalizedLanguage
         }">${this.highlightedCode.map((token) =>
           token.className

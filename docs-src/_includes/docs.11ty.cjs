@@ -64,7 +64,7 @@ const sidebar = (data) => {
     .join('');
   return `<details class="side-nav" open data-collapse-below="1100">
   <summary><span class="material-symbols-outlined" aria-hidden="true">menu</span>Browse components</summary>
-  <nav aria-label="Components">${groups}</nav>
+  <nav aria-label="All pages">${groups}</nav>
 </details>`;
 };
 
@@ -111,7 +111,7 @@ module.exports = function (data) {
     ...data,
     title: data.title ?? data.name,
     content: `<div class="docs-layout${hasSidebar ? '' : ' docs-layout--no-sidebar'}${tocHtml ? '' : ' docs-layout--no-toc'}">
-  ${hasSidebar ? `<aside class="docs-layout__sidebar">${sidebar(data)}</aside>` : ''}
+  ${hasSidebar ? `<aside class="docs-layout__sidebar" aria-label="Browse">${sidebar(data)}</aside>` : ''}
   <article class="docs-layout__main">
     ${header(data)}
     ${tocHtml ? `<details class="toc-inline"><summary>On this page</summary>${fallbackList(toc, -1)}</details>` : ''}

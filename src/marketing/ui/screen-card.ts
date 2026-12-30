@@ -75,9 +75,9 @@ export class MaterialNextScreenCard extends LitElement {
       </div>
       <div class="body">
         <div class="header">
-          <h3>
+          <h2>
             ${this.href ? html`<a href=${this.href}>${this.heading}</a>` : this.heading}
-          </h3>
+          </h2>
           ${this.tag ? html`<span class="tag">${this.tag}</span>` : nothing}
         </div>
         ${this.description ? html`<p>${this.description}</p>` : nothing}

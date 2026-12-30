@@ -9,11 +9,19 @@
 // shadow roots and iframe pages included) and fails on: pages or assets that do not load,
 // console errors, uncaught exceptions, links to missing pages, links to
 // missing #anchors, undefined custom elements, and broken client-side
-// navigation (link clicks, Back and Forward, deep-page refresh).
+// navigation (link clicks, Back and Forward, deep-page refresh), and WCAG A
+// and AA violations that axe finds.
 //
 // Uses Playwright's Chromium; set CHROME_PATH to use another Chromium binary.
-import {createReadStream, existsSync, mkdirSync, statSync} from 'node:fs';
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+} from 'node:fs';
 import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
 import {extname, join, normalize, resolve} from 'node:path';
 import {chromium} from 'playwright';
 
@@ -136,56 +144,108 @@ const settle = (page) =>
     await new Promise((r) => setTimeout(r, 150));
   });
 
-let current = '';
-const page = await browser.newPage({viewport: {width: 1280, height: 900}});
-watch(page, () => current);
+/** Runs `job` over a queue it may add to, on several pages at once. */
+const PAGES = 6;
+const inParallel = async (queue, viewport, job) => {
+  let busy = 0;
+  await Promise.all(
+    Array.from({length: PAGES}, async () => {
+      const page = await browser.newPage({viewport});
+      const where = {at: ''};
+      watch(page, () => where.at);
+      while (queue.length || busy) {
+        const item = queue.shift();
+        if (item === undefined) {
+          await new Promise((r) => setTimeout(r, 20));
+          continue;
+        }
+        busy++;
+        try {
+          await job(page, item, where);
+        } finally {
+          busy--;
+        }
+      }
+      await page.close();
+    })
+  );
+};
 
+const axe = readFileSync(
+  createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+  'utf8'
+);
+/** Material Web's own: its tab keeps a focus ring and ripple inside the button. */
+const AXE_IGNORED = {'nested-interactive': {enabled: false}};
+const audit = async (page) => {
+  await page.evaluate(axe);
+  return page.evaluate(async (rules) => {
+    const {violations} = await window.axe.run(document, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      rules,
+    });
+    return violations.map(
+      ({id, nodes}) =>
+        `${id} on ${nodes.length} element(s), first ${nodes[0].target.flat().join(' ')}`
+    );
+  }, AXE_IGNORED);
+};
+
+let current = '';
 const visited = new Map();
 const queue = [base];
 const anchorChecks = [];
-while (queue.length) {
-  const url = queue.shift();
-  const key = url.split('#')[0];
-  if (visited.has(key)) continue;
-  current = key.slice(origin.length);
-  const response = await page.goto(key, {waitUntil: 'networkidle'});
-  visited.set(key, response?.status());
-  if (!response || response.status() >= 400) continue;
-  await settle(page);
-  const {hrefs, ids, undefinedTags} = await page.evaluate(collect);
-  for (const tag of undefinedTags) problem(current, `<${tag}> is not defined`);
-  visited.set(key, {
-    status: response.status(),
-    ids: new Set(ids),
-    title: await page.title(),
-  });
-  if (args.screenshots) {
-    mkdirSync(args.screenshots, {recursive: true});
-    const name =
-      current.replace(BASE_PATH, '').replace(/\/$/, '').replace(/[/.]/g, '_') ||
-      'home';
-    await page.screenshot({
-      path: join(args.screenshots, `${name}.png`),
-      fullPage: true,
+await inParallel(
+  queue,
+  {width: 1280, height: 900},
+  async (page, url, where) => {
+    const key = url.split('#')[0];
+    if (visited.has(key)) return;
+    visited.set(key, undefined);
+    where.at = key.slice(origin.length);
+    const response = await page.goto(key, {waitUntil: 'networkidle'});
+    visited.set(key, response?.status());
+    if (!response || response.status() >= 400) return;
+    await settle(page);
+    const {hrefs, ids, undefinedTags} = await page.evaluate(collect);
+    for (const tag of undefinedTags)
+      problem(where.at, `<${tag}> is not defined`);
+    visited.set(key, {
+      status: response.status(),
+      ids: new Set(ids),
+      title: await page.title(),
     });
-  }
-  for (const href of hrefs) {
-    const u = new URL(href);
-    if (u.origin !== origin) continue;
-    if (!u.pathname.startsWith(BASE_PATH)) {
-      problem(current, `link outside the site subpath: ${u.pathname}`);
-      continue;
-    }
-    if (extname(u.pathname) && !u.pathname.endsWith('.html')) continue;
-    if (u.hash)
-      anchorChecks.push({
-        from: current,
-        page: href.split('#')[0],
-        id: decodeURIComponent(u.hash.slice(1)),
+    for (const violation of await audit(page)) problem(where.at, violation);
+    if (args.screenshots) {
+      mkdirSync(args.screenshots, {recursive: true});
+      const name =
+        where.at
+          .replace(BASE_PATH, '')
+          .replace(/\/$/, '')
+          .replace(/[/.]/g, '_') || 'home';
+      await page.screenshot({
+        path: join(args.screenshots, `${name}.png`),
+        fullPage: true,
       });
-    queue.push(href);
+    }
+    for (const href of hrefs) {
+      const u = new URL(href);
+      if (u.origin !== origin) continue;
+      if (!u.pathname.startsWith(BASE_PATH)) {
+        problem(where.at, `link outside the site subpath: ${u.pathname}`);
+        continue;
+      }
+      if (extname(u.pathname) && !u.pathname.endsWith('.html')) continue;
+      if (u.hash)
+        anchorChecks.push({
+          from: where.at,
+          page: href.split('#')[0],
+          id: decodeURIComponent(u.hash.slice(1)),
+        });
+      queue.push(href);
+    }
   }
-}
+);
 
 for (const {from, page: target, id} of anchorChecks) {
   const info = visited.get(target);
@@ -262,22 +322,22 @@ if (new URL(tabHref, nav.url()).href !== `${base}install/`) {
 
 // Phone width: no page may scroll sideways. Wide content (tables, code)
 // scrolls inside its own container.
-const phone = await browser.newPage({viewport: {width: 360, height: 780}});
-for (const url of visited.keys()) {
-  // Capture mode (panel=none) is the bare screen at its exact size, on purpose.
-  if (new URL(url).searchParams.get('panel') === 'none') continue;
-  await phone.goto(url, {waitUntil: 'networkidle'});
-  await settle(phone);
-  const width = await phone.evaluate(
-    () => document.documentElement.scrollWidth
-  );
-  if (width > 361)
-    problem(
-      url.slice(origin.length),
-      `scrolls sideways at 360px (content is ${width}px wide)`
+await inParallel(
+  [...visited.keys()],
+  {width: 360, height: 780},
+  async (phone, url, where) => {
+    // Capture mode (panel=none) is the bare screen at its exact size, on purpose.
+    if (new URL(url).searchParams.get('panel') === 'none') return;
+    where.at = `${url.slice(origin.length)} at 360px`;
+    await phone.goto(url, {waitUntil: 'networkidle'});
+    await settle(phone);
+    const width = await phone.evaluate(
+      () => document.documentElement.scrollWidth
     );
-}
-await phone.close();
+    if (width > 361)
+      problem(where.at, `scrolls sideways (content is ${width}px wide)`);
+  }
+);
 
 const deepPages = [...visited.keys()].filter(
   (u) => u.split(BASE_PATH)[1]?.split('/').filter(Boolean).length >= 2
@@ -426,6 +486,20 @@ await check('frame every device', 'examples/device-frame/', async (p) => {
   if (drawn.length !== 3 || drawn.includes(false))
     throw new Error(`a phone was not drawn in 3D: ${drawn.join(', ')}`);
 });
+await check(
+  "change the theme in App Toolkit's settings",
+  'guides/toolkit/',
+  async (p) => {
+    const host = p.locator('[data-demo="toolkit"] [data-screen="settings"]');
+    const dark = p.locator('[data-screen="settings"][data-theme="dark"]');
+    await host.getByRole('button', {name: 'Display'}).click();
+    await host.getByRole('switch', {name: 'Dark theme'}).click();
+    await dark.waitFor();
+    await host.getByRole('button', {name: 'Navigate up'}).click();
+    await host.getByRole('button', {name: 'About'}).waitFor();
+    await dark.waitFor();
+  }
+);
 await check('drive ScreenHost', 'guides/marketing-hub/', async (p) => {
   const root = '[data-demo="screen-host"]';
   await p.locator(`${root} [data-action="pinned"]`).click();

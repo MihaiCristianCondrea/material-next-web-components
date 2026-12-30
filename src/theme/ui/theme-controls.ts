@@ -55,6 +55,7 @@ export class MaterialNextThemeControls extends LitElement {
   /** Shown in the picker until a color is chosen: the page's own seed. */
   @property({attribute: 'default-color'}) defaultColor = DEFAULT_SOURCE_COLOR;
 
+  /** The title above the controls. */
   @property() heading = 'Theme';
 
   /** Persist under this localStorage key; empty persists nothing. */

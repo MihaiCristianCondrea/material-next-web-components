@@ -4,7 +4,7 @@ name: App showcase
 description: Cards for a developer's Android apps, loaded from a JSON endpoint, each with a Google Play link.
 category: components
 icon: apps
-status: experimental
+status: stable
 tagName: mnw-app-showcase
 importPath: material-next-web-components/app-showcase.js
 order: 30

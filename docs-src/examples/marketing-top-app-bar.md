@@ -4,7 +4,7 @@ name: Marketing top app bar
 description: An identity-only app bar with the product icon and name.
 category: marketing
 icon: web_asset
-status: experimental
+status: stable
 tagName: mnw-marketing-top-app-bar
 importPath: material-next-web-components/marketing.js
 order: 130
