@@ -76,12 +76,14 @@ const CHANGELOG = `# Changelog
 const PALETTES = {
   defaultPalette: 'green',
   wallpaperPalette: 'android',
-  shipped: ['green', 'blue', 'christmas'],
+  shipped: ['green', 'blue', 'christmas', 'halloween'],
 };
 
 const TOOLKIT = defineToolkit({
   app: () => APP,
+  fullName: 'Sample for Android',
   version: '2.0.0',
+  versionCode: 200,
   palettes: PALETTES,
   changelog: CHANGELOG,
   questions: [1, 2, 3, 4].map((n) => [`Question ${n}`, `Answer ${n}`] as const),
@@ -525,6 +527,59 @@ suite('defineToolkit', () => {
     assert.isUndefined(page('Takes photos'));
   });
 
+  test('About names the app, its versions and the device in one report', () => {
+    open('settings-about');
+    const texts = [...root.querySelectorAll('.mnw-pref__copy')].map((copy) =>
+      [...copy.children].map((line) => line.textContent)
+    );
+    assert.deepEqual(texts.slice(0, 3), [
+      ['Sample for Android', 'Copyright ©2020-2026, Mihai-Cristian Condrea'],
+      ['Application build version', '2.0.0 (200)'],
+      ['App Toolkit version', '3.0.0'],
+    ]);
+    assert.equal(texts[3][0], 'Google Play services version');
+    assert.equal(texts[4][0], 'Open source licenses');
+    assert.deepEqual(texts[5], [
+      'Device info',
+      'App build: Release\nManufacturer Google\nDevice model Pixel 10 Pro\nAndroid version 17\nAPI level 37\nArch arm64-v8a',
+    ]);
+    assert.lengthOf(texts, 6);
+  });
+
+  test('an app can come after its toolkit', () => {
+    assert.doesNotThrow(() =>
+      defineToolkit({
+        app: () => {
+          throw new Error('The app is not there yet');
+        },
+        version: '1.0.0',
+        palettes: PALETTES,
+        changelog: CHANGELOG,
+      })
+    );
+  });
+
+  test('five taps on the version unlock the extras once', async () => {
+    open('settings-about');
+    const version = 'Application build version';
+    for (let i = 0; i < 4; i++) await click(version);
+    assert.isNull(root.querySelector('mnw-confetti'));
+    await click(version);
+    const confetti = root.querySelector('mnw-confetti');
+    assert.isNotNull(confetti);
+    assert.include(String(host.state.message), 'developer options unlocked');
+    host.set({message: null});
+    for (let i = 0; i < 5; i++) await click(version);
+    // Every fifth tap has its own confetti, but only the first unlocks something.
+    assert.notStrictEqual(root.querySelector('mnw-confetti'), confetti);
+    assert.isNull(host.state.message);
+    host.go('settings-advanced');
+    assert.exists(row('Developer options'));
+    host.go('settings-theme');
+    for (const holiday of ['Christmas', 'Halloween'])
+      assert.exists(root.querySelector(`[aria-label*='${holiday}']`), holiday);
+  });
+
   test('hiding the labels reaches the navigation bar', async () => {
     open('settings-display');
     await click('Show labels on bottom bar');
@@ -634,7 +689,7 @@ suite('defineToolkit', () => {
     assert.exists(list.querySelector('.mnw-pref__icon'));
     assert.include(list.textContent!, 'Explore more advanced settings');
     assert.notExists(page.querySelector('.mnw-pref__icon'));
-    assert.include(page.textContent!, 'Bug report');
+    assert.include(page.textContent!, 'Storage & cache');
     assert.include(page.textContent!, 'Advanced');
   });
 

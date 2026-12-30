@@ -39,6 +39,8 @@ export interface ToolkitSettings {
   diagnostics: boolean;
   consent: Partial<Record<Consent, boolean>>;
   reduceAds: boolean;
+  /** Five taps on About's version keep the holidays' palettes all year and show the developer options. */
+  extrasUnlocked: boolean;
 }
 
 export const DEFAULT_SETTINGS: ToolkitSettings = {
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: ToolkitSettings = {
   diagnostics: true,
   consent: {analytics: true, adStorage: true},
   reduceAds: false,
+  extrasUnlocked: false,
 };
 
 /**

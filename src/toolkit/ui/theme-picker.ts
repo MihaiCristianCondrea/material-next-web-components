@@ -108,21 +108,27 @@ export const palettePicker = (state: ToolkitState, toolkit: Toolkit) => {
           @keydown=${radioKeys}
           .inert=${tab !== 1}
         >
-          ${paletteOptions({shipped, defaultPalette, selected: palette}).map(
-            (option) =>
-              paletteSwatch({
-                colors: swatchColors(readScheme(option.palette, dark)),
-                selected: !dynamicColors && palette === option.palette,
-                seasonal: option.seasonal,
-                label: option.label,
-                onClick: () =>
-                  saveSettings(
-                    state,
-                    toolkit,
-                    {dynamicColors: false, palette: option.palette},
-                    {paletteTab: 1}
-                  ),
-              })
+          ${paletteOptions({
+            shipped,
+            defaultPalette,
+            selected: palette,
+            season: settings.extrasUnlocked
+              ? {christmas: true, halloween: true}
+              : undefined,
+          }).map((option) =>
+            paletteSwatch({
+              colors: swatchColors(readScheme(option.palette, dark)),
+              selected: !dynamicColors && palette === option.palette,
+              seasonal: option.seasonal,
+              label: option.label,
+              onClick: () =>
+                saveSettings(
+                  state,
+                  toolkit,
+                  {dynamicColors: false, palette: option.palette},
+                  {paletteTab: 1}
+                ),
+            })
           )}
         </div>
       </div>

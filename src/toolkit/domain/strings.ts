@@ -207,16 +207,23 @@ export const TOOLKIT_STRINGS = {
     storage: 'Storage',
     storageAndCache: 'Storage & cache',
     storageAndCacheSummary: 'Manage app storage and cache in Android settings.',
+    developer: 'Developer',
+    developerOptions: 'Developer options',
+    developerOptionsSummary:
+      'Test the start page, navigation layout and animations',
   },
   about: {
     app: 'App info',
     build: 'Application build version',
     toolkit: 'App Toolkit version',
+    playServices: 'Google Play services version',
     licenses: 'Open source licenses',
     licensesSummary: 'License details for open source software',
     device: 'Device info',
+    buildType: 'App build: Release',
     copied: 'Copied to clipboard',
     deviceCopied: 'Device info copied to clipboard',
+    unlocked: 'Seasonal themes and developer options unlocked',
   },
   help: {
     title: 'Help',

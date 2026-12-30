@@ -732,7 +732,13 @@
     > :nth-child(2) {
       color: var(--md-sys-color-on-surface-variant);
       overflow-wrap: anywhere;
+      // About's device report has several lines.
+      white-space: pre-line;
     }
+  }
+  .mnw-about {
+    position: relative;
+    min-height: 100%;
   }
   .mnw-pref--split {
     gap: 0;

@@ -6,6 +6,14 @@ Last updated: December 30, 2026.
 
 # Unreleased
 
+### Added
+
+- App Toolkit's About page is the one apps have on Android: the app's full name, the version with its code, the Google Play services version and one device report. Five taps on the version bring the confetti, keep the holiday palettes all year and unlock Developer options in Advanced. `defineToolkit()` takes `fullName`, `versionCode` and `playServicesVersion`.
+
+### Changed
+
+- The settings search finds the same rows of App Toolkit's pages as on Android. The legal pages, the bug report and About's versions are no longer among them.
+
 ### Fixed
 
 - The phone stays still when a prototype opens another screen. It used to play its entrance again on every tap in the bottom bar.

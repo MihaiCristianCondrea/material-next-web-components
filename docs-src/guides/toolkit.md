@@ -82,7 +82,7 @@ Only `app`, `version` and `palettes` are required. The rest has App Toolkit's ow
 | Option             |                                                                                                                                                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app`              | Returns the `PreviewApp` the screens draw themselves in.                                                                                                                                                                |
-| `version`          | The app's version name, in About and Version info. The release with this version is marked Current in the changelog.                                                                                                    |
+| `version`          | The app's version name, in About and Version info. `versionCode` follows it in About, and `fullName` is the name About starts with. The release with this version is marked Current in the changelog.                   |
 | `palettes`         | `defaultPalette` is used when dynamic colours are off, `wallpaperPalette` stands for the wallpaper's colours, `shipped` lists the palettes to pick from.                                                                |
 | `questions`        | Help's `[question, answer]` pairs. Three show until Show more.                                                                                                                                                          |
 | `changelog`        | The text of the app's `CHANGELOG.md`, or `ChangelogRelease[]`. Without it, Updates is not in the drawer.                                                                                                                |
@@ -95,26 +95,26 @@ Only `app`, `version` and `palettes` are required. The rest has App Toolkit's ow
 | `links`            | Web pages the rows open: `privacy`, `terms`, `conduct`, `notices`, `license`, `issues`, `store`, `beta`, `request`, `consent`, `provider`, `ads`. A row without a page is marked as not part of the preview.            |
 | `omit`             | Ids of screens the app draws itself. Register your own under the same id and the entries open it.                                                                                                                       |
 | `tempo`            | How the springs move: `'calm'`, `'standard'` or `'brisk'`, App Toolkit's three motion schemes.                                                                                                                          |
-| Everything else    | `donations` (prices), `languages` (names), `device` (About's `[name, value]` rows), `toolkitVersion`.                                                                                                                   |
+| Everything else    | `donations` (prices), `languages` (names), `device` (the `[name, value]` lines of About's device report), `toolkitVersion`, `playServicesVersion` (`''` leaves its row out).                                            |
 
 The result has `screens`, and the shell's `footer`, `overflow` and `overlays`.
 
 ## Screens
 
-| Id                     | Page                                                                  |
-| ---------------------- | --------------------------------------------------------------------- |
-| `onboarding`           | Pages turned by a drag or Next, with Skip and Back                    |
-| `settings`             | The list, with a search over every page's rows                        |
-| `settings-display`     | Theme, dynamic colours, navigation labels, language                   |
-| `settings-theme`       | Light, dark or system, the palettes, AMOLED black, the weather effect |
-| `settings-privacy`     | Legal pages, and the way to permissions, ads and diagnostics          |
-| `settings-permissions` | What the app may do, by protection level                              |
-| `settings-ads`         | Personalised ads                                                      |
-| `settings-diagnostics` | Usage and diagnostics, with each consent on its own                   |
-| `settings-advanced`    | Bug report and cache                                                  |
-| `settings-about`       | App and device info                                                   |
-| `help`                 | Questions, contact, feedback and Version info                         |
-| `support`              | Donations and ads                                                     |
+| Id                     | Page                                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `onboarding`           | Pages turned by a drag or Next, with Skip and Back                                                                         |
+| `settings`             | The list, with a search over every page's rows                                                                             |
+| `settings-display`     | Theme, dynamic colours, navigation labels, language                                                                        |
+| `settings-theme`       | Light, dark or system, the palettes, AMOLED black, the weather effect                                                      |
+| `settings-privacy`     | Legal pages, and the way to permissions, ads and diagnostics                                                               |
+| `settings-permissions` | What the app may do, by protection level                                                                                   |
+| `settings-ads`         | Personalised ads                                                                                                           |
+| `settings-diagnostics` | Usage and diagnostics, with each consent on its own                                                                        |
+| `settings-advanced`    | Bug report and cache                                                                                                       |
+| `settings-about`       | The app, its versions, licenses and the device. Five taps on the version unlock the holiday palettes and developer options |
+| `help`                 | Questions, contact, feedback and Version info                                                                              |
+| `support`              | Donations and ads                                                                                                          |
 
 The changelog is an overlay of the app, not a screen: Updates opens it over whatever is showing, as the app does.
 

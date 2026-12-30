@@ -803,6 +803,11 @@ export const styles = css`
     .mnw-pref__copy > :nth-child(2) {
       color: var(--md-sys-color-on-surface-variant);
       overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    .mnw-about {
+      position: relative;
+      min-height: 100%;
     }
     .mnw-pref--split {
       gap: 0;

@@ -139,18 +139,10 @@ const searchIndex = (toolkit: Toolkit) => {
     ...on(
       'settings-theme',
       theme.title,
-      [theme.palette],
-      [theme.mode],
-      [theme.amoled, theme.amoledSummary]
-    ),
-    ...on(
-      'settings-privacy',
-      settings.privacy,
-      [privacy.policy, privacy.policySummary],
-      [privacy.terms, privacy.termsSummary],
-      [privacy.conduct, privacy.conductSummary],
-      [privacy.notices, privacy.noticesSummary],
-      [privacy.license, privacy.licenseSummary]
+      [theme.mode, theme.info],
+      [theme.amoled],
+      [theme.wallpaperColors],
+      [theme.palette]
     ),
     ...on('settings-permissions', settings.privacy, [
       privacy.permissions,
@@ -161,19 +153,16 @@ const searchIndex = (toolkit: Toolkit) => {
       privacy.diagnostics,
       privacy.diagnosticsSummary,
     ]),
-    ...on(
-      'settings-advanced',
-      settings.advanced,
-      [advanced.bugReport, advanced.bugReportSummary],
-      [advanced.storageAndCache, advanced.storageAndCacheSummary]
-    ),
+    ...on('settings-advanced', settings.advanced, [
+      advanced.storageAndCache,
+      advanced.storageAndCacheSummary,
+    ]),
     ...on(
       'settings-about',
       settings.about,
-      [about.build],
-      [about.toolkit],
-      [about.licenses, about.licensesSummary],
-      [about.device]
+      [about.app],
+      [about.device],
+      [about.licenses, about.licensesSummary]
     ),
     ...toolkit.settingsSearch.map(({title, section, summary, screen}) =>
       found({title, summary: section, screen}, summary)

@@ -148,10 +148,16 @@ export type OnboardingPage =
 
 /** What sets an app's copy of App Toolkit's screens apart. Everything has the library's own default. */
 export interface ToolkitConfig {
+  /** The app's full name, which About starts with. */
+  fullName?: string;
   /** The app's version name: About and Version info. */
   version: string;
+  /** The version code About shows after the name. */
+  versionCode?: number;
   /** The App Toolkit version About names. */
   toolkitVersion?: string;
+  /** The Google Play services version About names; `''` for a device without them. */
+  playServicesVersion?: string;
   palettes: AppPalettes;
   /** Help's questions, `[question, answer]`. The first few show until "Show more". */
   questions?: ReadonlyArray<readonly [question: string, answer: string]>;
@@ -179,7 +185,7 @@ export interface ToolkitConfig {
   donations?: readonly string[];
   /** The languages the picker lists, by their own names. */
   languages?: readonly string[];
-  /** About's rows on the device, `[name, value]`. */
+  /** The lines of About's device report, `[name, value]`. */
   device?: ReadonlyArray<readonly [name: string, value: string]>;
   /** Onboarding's pages, in order; `false` leaves the screen out. */
   onboarding?: readonly OnboardingPage[] | false;
@@ -205,8 +211,12 @@ export type ToolkitLink =
 
 /** A toolkit with its defaults filled in: what its screens draw from. */
 export interface Toolkit {
+  /** The app's own name when it gives no full one. */
+  readonly fullName: string;
   readonly version: string;
+  readonly versionCode?: number;
   readonly toolkitVersion: string;
+  readonly playServicesVersion: string;
   readonly palettes: AppPalettes;
   readonly questions: NonNullable<ToolkitConfig['questions']>;
   /** Null when the app has no changelog. */
@@ -277,8 +287,14 @@ export const resolveToolkit = (
   if (!config.version) throw new Error("A toolkit needs the app's version.");
   const {changelog, onboarding} = config;
   return {
+    get fullName() {
+      return config.fullName ?? app().config.name;
+    },
     version: config.version,
+    versionCode: config.versionCode,
     toolkitVersion: config.toolkitVersion ?? '3.0.0',
+    playServicesVersion:
+      config.playServicesVersion ?? '26.49.34 (190400-1044288524)',
     palettes: config.palettes,
     questions: config.questions ?? [],
     releases:
@@ -299,6 +315,7 @@ export const resolveToolkit = (
       ['Device model', 'Pixel 10 Pro'],
       ['Android version', '17'],
       ['API level', '37'],
+      ['Arch', 'arm64-v8a'],
     ],
     onboarding: onboarding || ['style', 'diagnostics', 'ready'],
     strings: toolkitStrings(config.strings),
