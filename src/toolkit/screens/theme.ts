@@ -7,7 +7,7 @@ import {html} from 'lit';
 import {settingsOf, type WeatherEffect} from '../domain/settings.js';
 import {saveSettings, setter} from '../domain/state.js';
 import type {Toolkit} from '../domain/toolkit.js';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {choiceDialog} from '../ui/dialogs.js';
 import {paletteIllustration} from '../ui/palette-illustration.js';
 import {wavyDivider} from '../ui/parts.js';

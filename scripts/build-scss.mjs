@@ -22,6 +22,11 @@ const outputs = [
   },
   {input: 'src/code-block.scss', output: 'src/code-block-styles.ts', lit: true},
   {
+    input: 'src/loading-indicator.scss',
+    output: 'src/loading-indicator-styles.ts',
+    lit: true,
+  },
+  {
     input: 'src/expressive-tab-bar.scss',
     output: 'src/expressive-tab-bar-styles.ts',
     lit: true,

@@ -22,6 +22,7 @@ import {
 import {applyColorTheme} from './apply-color-theme.js';
 import './color-picker.js';
 import type {MaterialNextColorPicker} from './color-picker.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './theme-controls-styles.js';
 
 export type ColorThemeChangeEvent = CustomEvent<ThemePreference>;
@@ -43,6 +44,7 @@ const MODES: ReadonlyArray<readonly [ColorMode, string, string]> = [
  * @fires color-theme-change - `{sourceColor?, mode}` after each change; no `sourceColor` means the page's own colors.
  */
 @customElement('mnw-theme-controls')
+@componentEntrance()
 export class MaterialNextThemeControls extends LitElement {
   static override styles = styles;
 

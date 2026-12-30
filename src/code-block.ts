@@ -12,6 +12,7 @@ import {
   queryAssignedNodes,
   state,
 } from 'lit/decorators.js';
+import {componentEntrance} from './motion/entrance.js';
 import {styles} from './code-block-styles.js';
 
 /**
@@ -34,6 +35,7 @@ import {styles} from './code-block-styles.js';
  * @cssprop --md-sys-color-code-variable - Variable and number tokens.
  */
 @customElement('mnw-code-block')
+@componentEntrance()
 export class MaterialNextCodeBlock extends LitElement {
   static override styles = styles;
 

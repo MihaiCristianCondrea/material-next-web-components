@@ -17,7 +17,9 @@ import {
   type AppShellLayoutPolicy,
   type AppShellNavigationMode,
 } from '../domain/layout-policy.js';
+import {installSprings, spring, springCurve} from '../../motion/springs.js';
 import {styles} from './app-shell-styles.js';
+import {watchVisible} from '../../internal/watch-visible.js';
 
 export type AppShellLeading = 'menu' | 'back' | 'none';
 
@@ -159,7 +161,7 @@ export class MaterialNextAppShell extends LitElement {
   @query('.sentinel') private sentinel?: HTMLElement;
 
   private resizeObserver?: ResizeObserver;
-  private scrollObserver?: IntersectionObserver;
+  private stopWatching?: () => void;
   private modalShown = false;
   /** Where focus goes when the modal drawer closes. */
   private focusAfterClose: 'trigger' | 'headline' | 'none' = 'trigger';
@@ -168,18 +170,21 @@ export class MaterialNextAppShell extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    installSprings();
     this.width = this.measure();
     this.resizeObserver = new ResizeObserver(() => {
       this.width = this.measure();
     });
     this.resizeObserver.observe(this);
     globalThis.addEventListener?.('popstate', this.onPopState);
+    // A shell that is moved on the page connects again.
+    if (this.hasUpdated) this.watchScroll();
   }
 
   override disconnectedCallback() {
     this.resizeObserver?.disconnect();
-    this.scrollObserver?.disconnect();
-    this.scrollObserver = undefined;
+    this.stopWatching?.();
+    this.stopWatching = undefined;
     globalThis.removeEventListener?.('popstate', this.onPopState);
     super.disconnectedCallback();
   }
@@ -250,12 +255,18 @@ export class MaterialNextAppShell extends LitElement {
   }
 
   protected override firstUpdated() {
-    // A 1px sentinel above the sticky bar: once it leaves the viewport,
-    // content is under the bar. No scroll listener, no per-screen logic.
-    this.scrollObserver = new IntersectionObserver(([entry]) => {
-      this.scrolled = entry ? !entry.isIntersecting : false;
-    });
-    if (this.sentinel) this.scrollObserver.observe(this.sentinel);
+    this.watchScroll();
+  }
+
+  /**
+   * A 1px sentinel above the sticky bar: once it leaves the viewport,
+   * content is under the bar. No scroll listener, no per-screen logic.
+   */
+  private watchScroll() {
+    if (this.sentinel)
+      this.stopWatching = watchVisible(this.sentinel, (visible) => {
+        this.scrolled = !visible;
+      });
   }
 
   protected override updated(changed: PropertyValues<this>) {
@@ -362,11 +373,8 @@ export class MaterialNextAppShell extends LitElement {
   private playHeading() {
     if (prefersReducedMotion()) return;
     this.headline?.animate?.(
-      [
-        {opacity: 0, transform: 'translateY(4px)'},
-        {opacity: 1, transform: 'none'},
-      ],
-      {duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)'}
+      {opacity: [0, 1]},
+      springCurve(spring('slowEffects'))
     );
   }
 
@@ -614,7 +622,9 @@ export class MaterialNextAppShell extends LitElement {
             >
               ${this.heading}
             </div>
-            <div class="actions"><slot name="actions"></slot></div>
+            <div class="actions" data-motion="none">
+              <slot name="actions"></slot>
+            </div>
           </header>
           <main id="content" class="content" part="content" tabindex="-1">
             <slot></slot>

@@ -5,6 +5,7 @@
 
 import {LitElement, html} from 'lit';
 import {customElement} from 'lit/decorators.js';
+import {installSprings} from './motion/springs.js';
 import {styles} from './docs-top-app-bar-styles.js';
 
 /**
@@ -20,11 +21,20 @@ import {styles} from './docs-top-app-bar-styles.js';
 export class MaterialNextDocsTopAppBar extends LitElement {
   static override styles = styles;
 
+  override connectedCallback() {
+    super.connectedCallback();
+    installSprings();
+  }
+
   override render() {
     return html`
-      <div class="leading"><slot name="leading"></slot></div>
+      <div class="leading" data-motion="none">
+        <slot name="leading"></slot>
+      </div>
       <nav class="nav" aria-label="Primary"><slot></slot></nav>
-      <div class="trailing"><slot name="trailing"></slot></div>
+      <div class="trailing" data-motion="none">
+        <slot name="trailing"></slot>
+      </div>
     `;
   }
 }

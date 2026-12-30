@@ -10,6 +10,7 @@ import {LitElement, html, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import type {DestinationMatch} from '../domain/active-destination.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './navigation-item-styles.js';
 
 /**
@@ -26,6 +27,7 @@ import {styles} from './navigation-item-styles.js';
  * @cssprop --mnw-navigation-item-height - Height of the item. Default `48px`.
  */
 @customElement('mnw-navigation-item')
+@componentEntrance()
 export class MaterialNextNavigationItem extends LitElement {
   static override styles = styles;
 

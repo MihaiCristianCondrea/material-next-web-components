@@ -116,7 +116,7 @@ An empty default slot shows the `empty` fallback.
 
 - The app shell provides a skip link to the main content. The app bar names the page and the catalog is a labelled Screens region.
 - **Preview settings** is an icon button with `aria-expanded`; it opens a labelled dialog of Material Web segmented buttons, a select and a switch, each with a visible label. Escape or a click outside closes it and returns focus to the button. `settings-open` reflects whether it is open.
-- With `prefers-reduced-motion`, the top app bar's tone transition and the cards' entrance animation and shadow transition are off.
+- With `prefers-reduced-motion`, the top app bar's tone change, the cards' entrance and shadow, and the slide between the gallery and a screen are off.
 
 ## Styling
 

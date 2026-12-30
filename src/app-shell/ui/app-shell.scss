@@ -1,3 +1,5 @@
+@use '../../internal/motion';
+
 // The application frame. Two layouts, chosen by the element (the `layout`
 // attribute), never by a media query here, so the policy has one source:
 //  - modal: one column; the drawer is a top-layer sheet over a scrim, opened
@@ -17,9 +19,6 @@
   --_on-surface: var(--md-sys-color-on-surface, #1b1c1e);
   --_on-surface-variant: var(--md-sys-color-on-surface-variant, #44474c);
   --_outline-variant: var(--md-sys-color-outline-variant, #c4c7cd);
-  // Material's emphasized easing, for the drawer entering and leaving.
-  --_enter: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --_exit: cubic-bezier(0.3, 0, 0.8, 0.15);
   // No container-type: it would make the shell the containing block of every
   // fixed element in the app's screens. The element measures its own width.
   display: block;
@@ -99,9 +98,9 @@
     0 2px 6px rgb(0 0 0 / 0.12);
   transform: none;
   transition:
-    transform 250ms var(--_enter),
-    overlay 250ms allow-discrete,
-    display 250ms allow-discrete;
+    transform motion.spring(medium-low),
+    overlay motion.duration(medium-low) allow-discrete,
+    display motion.duration(medium-low) allow-discrete;
 }
 
 // Without the Popover API the drawer is a fixed layer shown by data-open.
@@ -116,8 +115,8 @@
   // display: none for a closed popover; allow-discrete waits for the slide.
   display: none;
   transform: translateX(-100%);
-  transition-duration: 200ms;
-  transition-timing-function: var(--_exit);
+  transition-duration: motion.duration(default-effects);
+  transition-timing-function: motion.easing(default-effects);
 }
 
 :host(:dir(rtl)) .drawer[popover] {
@@ -132,9 +131,9 @@
   background: rgb(0 0 0 / 0.32);
   opacity: 1;
   transition:
-    opacity 250ms linear,
-    overlay 250ms allow-discrete,
-    display 250ms allow-discrete;
+    opacity motion.spring(slow-effects),
+    overlay motion.duration(slow-effects) allow-discrete,
+    display motion.duration(slow-effects) allow-discrete;
 }
 
 .drawer:not(:popover-open)::backdrop {
@@ -143,7 +142,7 @@
 
 // Entering slides and fades in; leaving runs the transitions above.
 .drawer:popover-open {
-  animation: drawer-in 250ms var(--_enter);
+  animation: drawer-in motion.spring(medium-low);
 }
 
 :host(:dir(rtl)) .drawer:popover-open {
@@ -151,7 +150,7 @@
 }
 
 .drawer:popover-open::backdrop {
-  animation: scrim-in 250ms linear;
+  animation: scrim-in motion.spring(slow-effects);
 }
 
 @keyframes drawer-in {
@@ -271,7 +270,7 @@
   min-height: var(--_bar-height);
   padding: 12px 24px;
   background: var(--_surface);
-  transition: background-color 150ms linear;
+  transition: background-color motion.spring(default-effects);
 }
 
 // No divider: the bar separates itself only once content is under it.
@@ -288,6 +287,7 @@
 }
 
 .leading {
+  @include motion.from-start;
   flex: none;
   margin-inline-start: -8px;
 }
@@ -305,6 +305,7 @@
 }
 
 .actions {
+  @include motion.from-end;
   display: flex;
   flex: none;
   align-items: center;
@@ -375,3 +376,5 @@
     animation: none;
   }
 }
+
+@include motion.keyframes;

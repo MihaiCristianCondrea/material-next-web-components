@@ -4,6 +4,7 @@
  */
 import {LitElement, html} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
+import {entrance} from './motion/entrance.js';
 import {styles} from './site-footer-styles.js';
 
 /**
@@ -31,7 +32,7 @@ export class MaterialNextSiteFooter extends LitElement {
       this.startYear < this.endYear
         ? `${this.startYear}\u2013${this.endYear}`
         : String(this.endYear);
-    return html`<footer part="surface">
+    return html`<footer part="surface" ${entrance()}>
       <span class="copyright">Copyright © ${years}, ${this.owner}</span>
       <nav aria-label=${this.linksLabel} ?hidden=${!this.hasLinks}>
         <slot

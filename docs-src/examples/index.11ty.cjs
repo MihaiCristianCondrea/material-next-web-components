@@ -32,7 +32,9 @@ ${members
 <div class="catalog-card__top"><span class="catalog-card__icon material-symbols-outlined" aria-hidden="true">${escapeHtml(
       p.data.icon ?? 'widgets'
     )}</span>${
-      p.data.status ? `<span class="status status--${p.data.status}">${site.statuses[p.data.status]}</span>` : ''
+      p.data.status
+        ? `<span class="status status--${p.data.status}">${site.statuses[p.data.status]}</span>`
+        : ''
     }</div>
 <h3><a href="${relative(data.page.url, p.url)}">${escapeHtml(p.data.name)}</a></h3>
 <p>${inline(p.data.description ?? '')}</p>

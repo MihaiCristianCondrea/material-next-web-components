@@ -17,6 +17,7 @@ import {
 } from '../domain/color-theme.js';
 import './hct-slider.js';
 import type {MaterialNextHctSlider} from './hct-slider.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './color-picker-styles.js';
 
 /**
@@ -30,6 +31,7 @@ import {styles} from './color-picker-styles.js';
  * @csspart sliders - The surface around the three sliders.
  */
 @customElement('mnw-color-picker')
+@componentEntrance()
 export class MaterialNextColorPicker extends LitElement {
   static override shadowRootOptions = {
     ...LitElement.shadowRootOptions,

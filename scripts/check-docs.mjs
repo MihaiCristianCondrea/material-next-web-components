@@ -686,11 +686,11 @@ await check('the launcher loads its icons', 'examples/product-launcher/', async 
   const beforeHover = await icon.boundingBox();
   await p.locator(`${launcher} .grid--favorites .tile`).first().hover();
   const afterHover = await icon.boundingBox();
-  await p.waitForTimeout(200);
   const appearance = await p
     .locator(`${launcher} .grid--favorites .tile`)
     .first()
-    .evaluate((tile) => {
+    .evaluate(async (tile) => {
+      await Promise.all(tile.getAnimations().map((a) => a.finished));
       const style = getComputedStyle(tile);
       return {
         background: style.backgroundColor,
@@ -1571,7 +1571,9 @@ await check(
     const drawer = p.locator('mnw-app-shell .drawer');
     await p.locator('mnw-app-shell .leading').tap();
     await drawer.waitFor({state: 'visible'});
-    await p.waitForTimeout(400);
+    await drawer.evaluate((el) =>
+      Promise.all(el.getAnimations().map((a) => a.finished))
+    );
     const box = await drawer.boundingBox();
     if (box.x !== 0 || box.width > 360 - 56)
       throw new Error(`the drawer is at ${JSON.stringify(box)}`);

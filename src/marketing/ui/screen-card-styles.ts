@@ -30,11 +30,8 @@ export const styles = css`
     background: var(--mnw-hub-surface);
     border: 1px solid var(--mnw-hub-border-subtle);
     box-shadow: var(--mnw-hub-shadow-card);
-    transition:
-      box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
-      transform 200ms cubic-bezier(0.2, 0, 0, 1);
-    animation: enter 320ms cubic-bezier(0.2, 0, 0, 1) both;
-    animation-delay: calc(min(var(--mnw-card-index, 0), 6) * 40ms);
+    transition: box-shadow var(--mnw-spring-default-effects-ms, 200ms)
+      var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
   }
 
   :host(:hover) {
@@ -152,19 +149,8 @@ export const styles = css`
     --md-filled-tonal-button-label-text-font: var(--_hub-font);
   }
 
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     :host {
-      animation: none;
       transition: none;
     }
   }

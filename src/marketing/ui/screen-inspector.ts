@@ -19,6 +19,7 @@ import {CAPTURED_PALETTE, paletteLabel} from '../domain/preview-settings.js';
 import type {MarketingScreen, ScreenState} from '../domain/screen.js';
 import {chips, controlPanel, segments, select} from './controls.js';
 import {NAV_OPTIONS, THEME_OPTIONS, WINDOW_OPTIONS} from './options.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './screen-inspector-styles.js';
 
 const MODE_OPTIONS = [
@@ -45,6 +46,7 @@ type Switchable = HTMLElement & {selected: boolean};
  * @fires state-reset - Back to the screen's defaults.
  */
 @customElement('mnw-screen-inspector')
+@componentEntrance()
 export class MaterialNextScreenInspector extends LitElement {
   static override styles = styles;
 

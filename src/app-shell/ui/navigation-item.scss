@@ -1,6 +1,7 @@
 // A navigation drawer destination: a full pill, the secondary container when
 // current, as Material's navigation drawer draws it.
 
+@use '../../internal/motion';
 @use '../../internal/a11y';
 
 :host {
@@ -26,6 +27,9 @@ a {
   letter-spacing: 0.006em;
   line-height: var(--mnw-navigation-item-line-height, 1.25rem);
   text-decoration: none;
+  transition:
+    background-color motion.spring(default-effects),
+    color motion.spring(default-effects);
   --md-focus-ring-shape: 999px;
   --md-ripple-hover-color: var(--md-sys-color-on-surface, #1b1c1e);
   --md-ripple-pressed-color: var(--md-sys-color-on-surface, #1b1c1e);
@@ -83,4 +87,10 @@ a {
 
 .visually-hidden {
   @include a11y.visually-hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a {
+    transition: none;
+  }
 }

@@ -128,11 +128,10 @@ export const mountMarketingGallery = ({
     draw();
   };
 
-  const card = (s: MarketingScreen, index: number) => {
+  const card = (s: MarketingScreen) => {
     const dark = (cardTheme.get(s.id) ?? theme()) === 'dark';
     const nav = cardNav.get(s.id) ?? settings.navType;
     return html`<mnw-screen-card
-      style="--mnw-card-index: ${index}"
       heading=${s.title}
       description=${s.description}
       tag=${s.categoryLabel ?? s.category ?? ''}

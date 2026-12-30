@@ -9,6 +9,7 @@ import '@material/web/iconbutton/icon-button.js';
 import {LitElement, html, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {NAV_ICONS} from './options.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './screen-card-styles.js';
 
 export type CardToggleEvent = CustomEvent<{selected: boolean}>;
@@ -22,9 +23,9 @@ export type CardToggleEvent = CustomEvent<{selected: boolean}>;
  * @fires card-nav-toggle - `{selected}`: 3-button navigation on this card only.
  * @cssprop --mnw-card-preview-height - Height of a frameless preview. Default `clamp(560px, 75dvh, 760px)`.
  * @cssprop --mnw-card-device-zoom - Scale of a framed preview. Default `0.66`.
- * @cssprop --mnw-card-index - Position in the grid, staggering the entrance animation (capped at 6).
  */
 @customElement('mnw-screen-card')
+@componentEntrance()
 export class MaterialNextScreenCard extends LitElement {
   static override styles = styles;
 

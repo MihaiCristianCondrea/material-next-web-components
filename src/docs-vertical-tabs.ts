@@ -15,6 +15,7 @@ import {
   exampleNavigationItems,
 } from './docs-navigation.js';
 import {DocsNavigationList} from './docs-navigation-list.js';
+import {componentEntrance} from './motion/entrance.js';
 import {styles} from './docs-vertical-tabs-styles.js';
 
 /**
@@ -26,6 +27,7 @@ import {styles} from './docs-vertical-tabs-styles.js';
  *   link, for routing in JavaScript.
  */
 @customElement('mnw-docs-vertical-tabs')
+@componentEntrance()
 export class MaterialNextDocsVerticalTabs extends DocsNavigationList {
   static override styles = styles;
 

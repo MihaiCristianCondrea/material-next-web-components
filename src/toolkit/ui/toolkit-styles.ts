@@ -175,26 +175,6 @@ export const styles = css`
       outline: 3px solid var(--md-sys-color-secondary);
       outline-offset: -3px;
     }
-    [data-enter] {
-      animation:
-        mnw-enter-fade var(--mnw-spring-slow-effects-ms)
-          var(--mnw-spring-slow-effects) calc(var(--mnw-enter, 0) * 50ms)
-          backwards,
-        mnw-enter-rise var(--mnw-spring-default-spatial-ms)
-          var(--mnw-spring-default-spatial) calc(var(--mnw-enter, 0) * 50ms)
-          backwards;
-    }
-    @keyframes mnw-enter-fade {
-      from {
-        opacity: 0;
-      }
-    }
-    @keyframes mnw-enter-rise {
-      from {
-        translate: 0 32px;
-        scale: 0.98;
-      }
-    }
     .mnw-button {
       --_height: 40px;
       --_space: 16px;
@@ -712,26 +692,6 @@ export const styles = css`
       border-end-start-radius: var(--_corner);
       border-end-end-radius: var(--_corner);
     }
-    .mnw-loading {
-      width: var(--_size);
-      height: var(--_size);
-      display: grid;
-      place-items: center;
-    }
-    .mnw-loading > i {
-      width: calc(var(--_size) * 38 / 48);
-      height: calc(var(--_size) * 38 / 48);
-      background: var(--mnw-loading-color, var(--md-sys-color-primary));
-      clip-path: var(--_shape);
-      animation:
-        mnw-loading-morph 4550ms cubic-bezier(0.4, 0, 0.2, 1) infinite,
-        mnw-loading-turn 4550ms linear infinite;
-    }
-    @keyframes mnw-loading-turn {
-      to {
-        rotate: 1turn;
-      }
-    }
     .mnw-state {
       box-sizing: border-box;
       min-height: calc(100% - var(--mnw-large-title, 0px));
@@ -749,7 +709,7 @@ export const styles = css`
     }
     .mnw-state[data-error] {
       color: var(--md-sys-color-error);
-      --mnw-loading-color: var(--md-sys-color-error-container);
+      --mnw-loading-indicator-color: var(--md-sys-color-error-container);
     }
     .mnw-state[data-error] .mnw-state__mark > .mnw-symbol {
       color: var(--md-sys-color-error);
@@ -1505,9 +1465,6 @@ export const styles = css`
     .mnw-onboarding h1 {
       margin: 0;
     }
-    .mnw-onboarding:not([data-entered]) [data-enter] {
-      animation-play-state: paused;
-    }
     .mnw-onboarding:is([data-page='app'], [data-page='ready']) > div > div {
       justify-content: center;
     }
@@ -1573,7 +1530,7 @@ export const styles = css`
       display: grid;
       color: var(--md-sys-color-primary);
       animation:
-        mnw-enter-fade 300ms cubic-bezier(0.4, 0, 0.2, 1) backwards,
+        mnw-done-fade 300ms cubic-bezier(0.4, 0, 0.2, 1) backwards,
         mnw-done-rise 400ms cubic-bezier(0.4, 0, 0.2, 1) 200ms backwards,
         mnw-done-settle 200ms cubic-bezier(0.4, 0, 0.2, 1) 400ms backwards;
     }
@@ -1582,6 +1539,11 @@ export const styles = css`
     }
     mnw-android-screen:not([interactive]) .mnw-onboarding__done {
       animation: none;
+    }
+    @keyframes mnw-done-fade {
+      from {
+        opacity: 0;
+      }
     }
     @keyframes mnw-done-rise {
       from {
@@ -1596,8 +1558,6 @@ export const styles = css`
   }
   @media (prefers-reduced-motion: reduce) {
     @layer mnw-toolkit {
-      [data-enter],
-      .mnw-loading > i,
       .mnw-segmented__item .mnw-symbol,
       .mnw-onboarding__done {
         animation: none;

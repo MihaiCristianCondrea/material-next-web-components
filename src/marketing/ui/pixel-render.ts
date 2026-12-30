@@ -15,6 +15,7 @@ import {
   type Group,
 } from 'three';
 import {type PixelFinish} from '../domain/pixel.js';
+import {pageAtRest} from '../../internal/page-motion.js';
 import {createPixelModel, createStudio} from './pixel-model.js';
 
 /**
@@ -93,6 +94,8 @@ export const preparePixel = (finish: PixelFinish, logo?: string) => {
   let model = models.get(key);
   if (!model) {
     model = (async () => {
+      // The first shaders hold the page up, which a page sliding in would show.
+      await pageAtRest();
       const gl = await (starting ??= setUp());
       const texture = logo
         ? await new TextureLoader().loadAsync(logo)

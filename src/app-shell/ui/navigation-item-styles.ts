@@ -34,6 +34,11 @@ export const styles = css`
     letter-spacing: 0.006em;
     line-height: var(--mnw-navigation-item-line-height, 1.25rem);
     text-decoration: none;
+    transition:
+      background-color var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1)),
+      color var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
     --md-focus-ring-shape: 999px;
     --md-ripple-hover-color: var(--md-sys-color-on-surface, #1b1c1e);
     --md-ripple-pressed-color: var(--md-sys-color-on-surface, #1b1c1e);
@@ -98,5 +103,11 @@ export const styles = css`
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a {
+      transition: none;
+    }
   }
 `;

@@ -10,12 +10,14 @@ import './code-block.js';
 import './docs-table-of-contents.js';
 import './docs-vertical-tabs.js';
 import './expressive-tab-bar.js';
-import {LitElement, html} from 'lit';
+import {LitElement, html, type PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {
   exampleNavigationItems,
   exampleTableOfContentsItems,
 } from './docs-navigation.js';
+import {entrance} from './motion/entrance.js';
+import {slidePage} from './motion/page-transition.js';
 import {styles} from './material-next-home-styles.js';
 
 /**
@@ -69,6 +71,13 @@ export class MaterialNextHome extends LitElement {
     super.disconnectedCallback();
   }
 
+  protected override updated(changed: PropertyValues) {
+    const before = (changed as Map<string, unknown>).get('activeView');
+    const view = this.renderRoot.querySelector<HTMLElement>('.docs-content');
+    if (before && view)
+      slidePage(view, this.activeView === 'home' ? 'previous' : 'next');
+  }
+
   override render() {
     return html`
       <section class="app-shell">
@@ -87,7 +96,7 @@ export class MaterialNextHome extends LitElement {
     return html`
       <article class="home-view" id="home">
         <section class="content-grid" aria-label="Home documentation">
-          <article class="info-card">
+          <article class="info-card" ${entrance()}>
             <h2>Introduction</h2>
             <p>
               This package wraps Material Web primitives into product-ready Lit
@@ -96,7 +105,7 @@ export class MaterialNextHome extends LitElement {
             </p>
           </article>
 
-          <article class="info-card notice-card">
+          <article class="info-card notice-card" ${entrance()}>
             <h2>Material Web experimental notice</h2>
             <p>
               Experimental components from Material Web can be used with no
@@ -107,7 +116,7 @@ export class MaterialNextHome extends LitElement {
           </article>
         </section>
 
-        <footer class="home-summary">
+        <footer class="home-summary" ${entrance()}>
           <h1>${this.headline}</h1>
           <p class="tagline">
             Built-in Lit custom elements and product views powered by Material
@@ -135,14 +144,14 @@ export class MaterialNextHome extends LitElement {
         </aside>
 
         <section class="example-content">
-          <section id="examples-overview" class="example-panel">
+          <section id="examples-overview" class="example-panel" ${entrance()}>
             <h2>Examples</h2>
             <p>
               Browse reusable Material-Next Web Components with separated
               library navigation and page contents.
             </p>
           </section>
-          <section id="expressive-tab-bar" class="example-panel">
+          <section id="expressive-tab-bar" class="example-panel" ${entrance()}>
             <h2>Expressive tab bar</h2>
             <p>
               Icons can be placed on the top, bottom, start, or end of each tab.
@@ -155,12 +164,12 @@ export class MaterialNextHome extends LitElement {
             ></mnw-expressive-tab-bar>
           </section>
 
-          <section id="app-showcase" class="example-panel">
+          <section id="app-showcase" class="example-panel" ${entrance()}>
             <h2>App showcase</h2>
             <mnw-app-showcase limit="3"></mnw-app-showcase>
           </section>
 
-          <section id="code-block" class="example-panel">
+          <section id="code-block" class="example-panel" ${entrance()}>
             <h2>Code block</h2>
             <mnw-code-block
               language="html"

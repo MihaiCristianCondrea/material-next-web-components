@@ -35,6 +35,24 @@ export const styles = css`
   }
 
   .leading {
+    --_side: -16px;
+    animation:
+      motion-fade var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1))
+        backwards,
+      motion-side var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+  }
+  .leading:dir(rtl) {
+    --_side: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leading {
+      animation: none;
+    }
+  }
+  .leading {
     grid-area: leading;
     min-width: 0;
   }
@@ -47,6 +65,24 @@ export const styles = css`
     scrollbar-width: none;
   }
 
+  .trailing {
+    --_side: 16px;
+    animation:
+      motion-fade var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1))
+        backwards,
+      motion-side var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+  }
+  .trailing:dir(rtl) {
+    --_side: -16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trailing {
+      animation: none;
+    }
+  }
   .trailing {
     grid-area: trailing;
     justify-self: end;
@@ -71,6 +107,16 @@ export const styles = css`
   @media (max-width: 600px) {
     :host {
       position: static;
+    }
+  }
+  @keyframes motion-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes motion-side {
+    from {
+      translate: var(--_side) 0;
     }
   }
 `;

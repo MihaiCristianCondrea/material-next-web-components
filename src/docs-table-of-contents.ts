@@ -12,6 +12,7 @@ import {
   exampleTableOfContentsItems,
 } from './docs-navigation.js';
 import {DocsNavigationList} from './docs-navigation-list.js';
+import {componentEntrance} from './motion/entrance.js';
 import {styles} from './docs-table-of-contents-styles.js';
 
 /**
@@ -23,6 +24,7 @@ import {styles} from './docs-table-of-contents-styles.js';
  *   link, for routing in JavaScript.
  */
 @customElement('mnw-docs-table-of-contents')
+@componentEntrance()
 export class MaterialNextDocsTableOfContents extends DocsNavigationList {
   static override styles = styles;
 

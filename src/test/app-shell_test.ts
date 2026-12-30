@@ -15,6 +15,7 @@ import {
   type MaterialNextNavigationItem,
 } from '../app-shell/index.js';
 import {until} from './until.js';
+import {settle} from './settle.js';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
@@ -367,7 +368,12 @@ suite('mnw-app-shell', () => {
     shell.append(tall);
     window.scrollTo(0, 400);
     await until(() => shell.scrolled);
+    // A shell that is moved on the page keeps following it.
+    const page = shell.parentElement!;
+    shell.remove();
+    page.append(shell);
     window.scrollTo(0, 0);
+    await until(() => !shell.scrolled);
     tall.remove();
   });
 
@@ -412,6 +418,7 @@ suite('mnw-app-shell', () => {
       </div>`
     );
     await frame();
+    await settle(host);
     const [a, b] = [...host.querySelectorAll('mnw-navigation-item')].map(
       (item) => item.shadowRoot!.querySelector('a')!.getBoundingClientRect()
     );
@@ -444,6 +451,7 @@ suite('mnw-app-shell', () => {
     const [home] = items(shell);
     home.trailingIcon = 'open_in_new';
     await home.updateComplete;
+    await settle(home);
     const link = home.shadowRoot!.querySelector<HTMLElement>('a')!;
     assert.equal(link.getBoundingClientRect().height, 56);
     assert.equal(

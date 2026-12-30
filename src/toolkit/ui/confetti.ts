@@ -5,7 +5,7 @@
 
 import {LitElement, css, html} from 'lit';
 import {customElement} from 'lit/decorators.js';
-import {stillMotion} from '../motion/springs.js';
+import {stillMotion} from '../../motion/springs.js';
 
 const COLORS = ['#fce18a', '#ff726d', '#f4306d', '#b48def'];
 

@@ -6,6 +6,7 @@ import '@material/web/icon/icon.js';
 import '@material/web/iconbutton/icon-button.js';
 import {LitElement, html, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './app-shell-footer-styles.js';
 
 export type AppShellTheme = 'light' | 'dark' | 'system';
@@ -22,6 +23,7 @@ const themes = [
  * @fires theme-change - `{theme}`: the requested Light, Dark or System theme.
  */
 @customElement('mnw-app-shell-footer')
+@componentEntrance()
 export class MaterialNextAppShellFooter extends LitElement {
   static override styles = styles;
 

@@ -33,16 +33,11 @@ export const styles = css`
     color: inherit;
     text-decoration: none;
     outline: none;
-    transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   a:focus-visible {
     outline: 2px solid var(--mnw-hub-accent, #0b57d0);
     outline-offset: 2px;
-  }
-
-  a:active {
-    transform: scale(0.98);
   }
 
   .play {
@@ -66,9 +61,8 @@ export const styles = css`
     font: 500 14px / 20px var(--_hub-font);
     letter-spacing: 0.1px;
     white-space: nowrap;
-    transition:
-      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
-      transform 120ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background-color var(--mnw-spring-default-effects-ms, 200ms)
+      var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
   }
 
   .github:hover {

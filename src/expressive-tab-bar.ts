@@ -14,10 +14,10 @@ import {
   type DocsNavigationItem,
   exampleNavigationItems,
 } from './docs-navigation.js';
+import {componentEntrance} from './motion/entrance.js';
+import {spring, springCurve} from './motion/springs.js';
 import {styles} from './expressive-tab-bar-styles.js';
 import {prefersReducedMotion} from './internal/environment.js';
-
-const INDICATOR_DURATION = 350;
 
 export type ExpressiveTabIconPosition = 'top' | 'bottom' | 'start' | 'end';
 
@@ -45,6 +45,7 @@ const defaultTabs: ExpressiveTabItem[] = exampleNavigationItems;
  * @csspart tab - Each Material Web primary tab.
  */
 @customElement('mnw-expressive-tab-bar')
+@componentEntrance()
 export class MaterialNextExpressiveTabBar extends LitElement {
   static override styles = styles;
 
@@ -124,26 +125,28 @@ export class MaterialNextExpressiveTabBar extends LitElement {
     const before = indicator.getBoundingClientRect();
     const parent = track.getBoundingClientRect();
     const target = selected.getBoundingClientRect();
+    // On its way in the bar is drawn a little smaller than it is.
+    const scale = parent.width / track.offsetWidth || 1;
+    const place = (box: DOMRect) => ({
+      left: `${(box.left - parent.left) / scale}px`,
+      width: `${box.width / scale}px`,
+    });
     // A scroll or resize during a slide (md-tabs scrolls the new tab into
     // view) retargets the slide for its remaining time instead of snapping.
     const running = this.indicatorAnimation?.playState === 'running';
     const elapsed = Number(this.indicatorAnimation?.currentTime ?? 0);
+    const slide = springCurve(spring('defaultSpatial'));
     const duration = animate
-      ? INDICATOR_DURATION
+      ? slide.duration
       : running
-        ? Math.max(0, INDICATOR_DURATION - elapsed)
+        ? Math.max(0, slide.duration - elapsed)
         : 0;
     this.indicatorAnimation?.cancel();
-    const left = target.left - parent.left;
-    indicator.style.left = `${left}px`;
-    indicator.style.width = `${target.width}px`;
+    Object.assign(indicator.style, place(target));
     if (duration > 0 && this.indicatorReady && !prefersReducedMotion()) {
       this.indicatorAnimation = indicator.animate(
-        [
-          {left: `${before.left - parent.left}px`, width: `${before.width}px`},
-          {left: `${left}px`, width: `${target.width}px`},
-        ],
-        {duration, easing: 'cubic-bezier(0.2, 0, 0, 1)'}
+        [place(before), place(target)],
+        {duration, easing: slide.easing}
       );
     }
     this.indicatorReady = true;

@@ -18,6 +18,7 @@ import deviceFrame from './device-frame.js';
 import docsNavigation from './docs-navigation.js';
 import embed from './embed.js';
 import expressiveTabBar from './expressive-tab-bar.js';
+import motion from './motion.js';
 import previewControls from './preview-controls.js';
 import productLauncher from './product-launcher.js';
 import screenCard from './screen-card.js';
@@ -40,6 +41,7 @@ const demos: Record<string, Demo> = {
   'docs-navigation': docsNavigation,
   embed,
   'expressive-tab-bar': expressiveTabBar,
+  motion,
   'preview-controls': previewControls,
   'product-launcher': productLauncher,
   'screen-card': screenCard,

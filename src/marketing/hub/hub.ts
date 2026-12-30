@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+import {pageTransition} from '../../motion/page-transition.js';
 import {
   mountMarketingGallery,
   type GalleryHandle,
@@ -92,18 +93,11 @@ export const mountMarketingHub = ({
     }
   };
 
-  // A view transition where the browser has one: the page cross-fades
-  // instead of flashing empty between the two views.
-  const swap = () => {
-    const start = document.startViewTransition;
-    // A hidden page has nothing to animate, and its transition would wait.
-    if (start && document.visibilityState === 'visible') {
-      const transition = start.call(document, show);
-      // A later navigation can skip this animation while its DOM update still succeeds.
-      // Only animation readiness is optional; callback failures remain observable.
-      void transition.ready.catch(() => {});
-    } else show();
-  };
+  // A screen opens over the gallery, and the gallery comes back from under it.
+  const swap = () =>
+    void pageTransition(show, {
+      move: isPrototype(new URL(location.href)) ? 'open' : 'back',
+    });
 
   function go(href: string) {
     const url = new URL(href, location.href);

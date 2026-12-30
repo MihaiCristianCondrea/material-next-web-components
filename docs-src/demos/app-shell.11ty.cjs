@@ -4,7 +4,14 @@ const {join} = require('node:path');
 // The app shell demo: a small admin console with client-side routing. Every
 // route is its own static page, as a Worker serves the SPA's entry document
 // for every console path, so reloads and deep links work.
-const routes = ['', 'feed/', 'feed/android-16/', 'studio-bot/', 'lessons/', 'settings/'];
+const routes = [
+  '',
+  'feed/',
+  'feed/android-16/',
+  'studio-bot/',
+  'lessons/',
+  'settings/',
+];
 const body = readFileSync(
   join(__dirname, '../_includes/app-shell-demo.html'),
   'utf8'

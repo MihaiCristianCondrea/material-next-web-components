@@ -4,7 +4,11 @@ const path = require('path').posix;
 module.exports = (base, target) => {
   const [pathname, hash = ''] = target.split('#');
   let relativePath = path.relative(base, pathname);
-  if (pathname.endsWith('/') && relativePath !== '' && !relativePath.endsWith('/')) {
+  if (
+    pathname.endsWith('/') &&
+    relativePath !== '' &&
+    !relativePath.endsWith('/')
+  ) {
     relativePath += '/';
   }
   if (relativePath === '') relativePath = './';

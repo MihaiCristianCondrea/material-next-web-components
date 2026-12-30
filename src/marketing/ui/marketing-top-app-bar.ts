@@ -5,6 +5,7 @@
 
 import {LitElement, html, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
+import {installSprings} from '../../motion/springs.js';
 import {styles} from './marketing-top-app-bar-styles.js';
 
 /**
@@ -39,6 +40,7 @@ export class MaterialNextMarketingTopAppBar extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    installSprings();
     window.addEventListener('scroll', this.onScroll, {passive: true});
     this.onScroll();
   }

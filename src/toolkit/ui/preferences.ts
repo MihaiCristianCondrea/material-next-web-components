@@ -11,7 +11,7 @@
 import '@material/web/slider/slider.js';
 import {html, nothing} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {
   customSwitch,
   groupedList,

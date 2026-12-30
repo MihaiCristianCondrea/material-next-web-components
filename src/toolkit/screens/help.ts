@@ -6,7 +6,7 @@
 import '@material/web/fab/fab.js';
 import {html, nothing} from 'lit';
 import {logoOf} from '../../marketing/android/preview-app.js';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {setter} from '../domain/state.js';
 import type {Toolkit} from '../domain/toolkit.js';
 import {groupedList, symbol} from '../ui/parts.js';

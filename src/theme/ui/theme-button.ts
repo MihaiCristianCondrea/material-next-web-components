@@ -13,6 +13,7 @@ import type {ThemePreferenceStore} from '../data/theme-preference-store.js';
 import {DEFAULT_THEME_STORAGE_KEY} from '../data/theme-preference-store.js';
 import './theme-controls.js';
 import type {MaterialNextThemeControls} from './theme-controls.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './theme-button-styles.js';
 
 /**
@@ -23,6 +24,7 @@ import {styles} from './theme-button-styles.js';
  * @fires color-theme-change - From the controls: `{sourceColor?, mode}`.
  */
 @customElement('mnw-theme-button')
+@componentEntrance()
 export class MaterialNextThemeButton extends LitElement {
   static override styles = styles;
 

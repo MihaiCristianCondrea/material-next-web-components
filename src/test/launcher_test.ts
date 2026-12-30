@@ -678,10 +678,11 @@ suite('mnw-product-launcher', () => {
     assert.deepEqual(el.favoriteIds, [...catalog.defaultFavorites]);
     el.close();
     await el.updateComplete;
-    assert.isAtMost(
-      panel.getAnimations().length,
-      1,
-      'only the CSS opening animation may remain'
+    assert.isTrue(
+      panel
+        .getAnimations()
+        .every((a) => a instanceof CSSAnimation || a instanceof CSSTransition),
+      'only the panel’s own opening and closing may remain'
     );
     el.show();
     await el.updateComplete;

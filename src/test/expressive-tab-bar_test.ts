@@ -7,6 +7,7 @@ import {fixture, assert, oneEvent} from '@open-wc/testing';
 import {html} from 'lit/static-html.js';
 import '../expressive-tab-bar.js';
 import type {MaterialNextExpressiveTabBar} from '../expressive-tab-bar.js';
+import {settle} from './settle.js';
 
 suite('mnw-expressive-tab-bar', () => {
   test('renders a navigation landmark', async () => {
@@ -30,6 +31,7 @@ suite('mnw-expressive-tab-bar', () => {
     await Promise.all(
       pill.getAnimations().map((animation) => animation.finished)
     );
+    await settle(el);
     const selected = el
       .shadowRoot!.querySelectorAll('md-primary-tab')[1]
       .getBoundingClientRect();

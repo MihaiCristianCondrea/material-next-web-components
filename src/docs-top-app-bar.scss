@@ -1,3 +1,5 @@
+@use 'internal/motion';
+
 :host {
   position: sticky;
   top: 0;
@@ -24,6 +26,7 @@
 }
 
 .leading {
+  @include motion.from-start;
   grid-area: leading;
   min-width: 0;
 }
@@ -37,6 +40,7 @@
 }
 
 .trailing {
+  @include motion.from-end;
   grid-area: trailing;
   justify-self: end;
 }
@@ -68,3 +72,5 @@
     position: static;
   }
 }
+
+@include motion.keyframes;

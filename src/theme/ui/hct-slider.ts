@@ -14,6 +14,7 @@ import {
   hexFromHct,
   type HctChannel,
 } from '../domain/color-theme.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './hct-slider-styles.js';
 
 const STOPS = 24;
@@ -26,6 +27,7 @@ const STOPS = 24;
  * @fires change - When the visitor lets go.
  */
 @customElement('mnw-hct-slider')
+@componentEntrance()
 export class MaterialNextHctSlider extends LitElement {
   static override styles = styles;
 

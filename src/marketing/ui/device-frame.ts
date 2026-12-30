@@ -13,7 +13,9 @@ import {
 } from '../domain/pixel.js';
 import type {DeviceName} from '../domain/windows.js';
 import {marketingAsset} from './assets.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './device-frame-styles.js';
+import {watchVisible} from '../../internal/watch-visible.js';
 
 // The phone is drawn at the scale that makes its display the phone window:
 // 70.8 mm across is 430 CSS px (1 dp = 1 px).
@@ -87,6 +89,7 @@ const hex = (colour: number) => `#${colour.toString(16).padStart(6, '0')}`;
  * @slot - The app screen, sized to the device's window.
  */
 @customElement('mnw-device-frame')
+@componentEntrance()
 export class MaterialNextDeviceFrame extends LitElement {
   static override styles = styles;
 
@@ -136,26 +139,24 @@ export class MaterialNextDeviceFrame extends LitElement {
   private settleTimer?: ReturnType<typeof setTimeout>;
   private frameRequest = 0;
   private visible = true;
-  private observer?: IntersectionObserver;
+  private stopWatching?: () => void;
 
   override connectedCallback() {
     super.connectedCallback();
     // Off screen, a moving phone is not drawn; it catches up when it is back.
-    if (typeof IntersectionObserver !== 'undefined') {
-      this.observer = new IntersectionObserver(
-        ([entry]) => {
-          this.visible = entry.isIntersecting;
-          if (this.visible && this.moving) this.requestFrame();
-        },
-        {rootMargin: '25%'}
-      );
-      this.observer.observe(this);
-    }
+    this.stopWatching = watchVisible(
+      this,
+      (visible) => {
+        this.visible = visible;
+        if (visible && this.moving) this.requestFrame();
+      },
+      {rootMargin: '25%'}
+    );
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.observer?.disconnect();
+    this.stopWatching?.();
     cancelAnimationFrame(this.frameRequest);
     this.frameRequest = 0;
     clearTimeout(this.settleTimer);

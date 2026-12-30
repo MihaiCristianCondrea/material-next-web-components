@@ -1,0 +1,85 @@
+:host {
+  --_size: var(--mnw-loading-indicator-size, 48px);
+  display: inline-block;
+  flex: none;
+  width: var(--_size);
+  height: var(--_size);
+  vertical-align: middle;
+}
+:host([hidden]) {
+  display: none;
+}
+div {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+:host([contained]) div {
+  background: var(
+    --mnw-loading-indicator-container-color,
+    var(--md-sys-color-primary-container, #eaddff)
+  );
+}
+span {
+  width: 100%;
+  height: 100%;
+  animation: turn 4666ms linear infinite;
+}
+i {
+  display: block;
+  height: 100%;
+  background: var(
+    --mnw-loading-indicator-color,
+    var(--md-sys-color-primary, #6750a4)
+  );
+  // One shape and a quarter turn every 650 ms. Seven quarter turns do not close, so the turn has its own cycle.
+  animation:
+    morph 4550ms infinite,
+    turn-by-quarters 2600ms infinite;
+  animation-timing-function: cubic-bezier(0.34, 0.88, 0.34, 1);
+}
+:host([contained]) i {
+  background: var(
+    --mnw-loading-indicator-color,
+    var(--md-sys-color-on-primary-container, #21005d)
+  );
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes turn-by-quarters {
+  25% {
+    rotate: 90deg;
+  }
+  50% {
+    rotate: 180deg;
+  }
+  75% {
+    rotate: 270deg;
+  }
+  100% {
+    rotate: 360deg;
+  }
+}
+// Loading still shows with reduced motion: the shapes change in place.
+@media (prefers-reduced-motion: reduce) {
+  span {
+    animation: none;
+  }
+  i {
+    animation: morph 4550ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+// A capture draws the first shape.
+.still * {
+  animation: none;
+}
+@media (forced-colors: active) {
+  i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

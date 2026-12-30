@@ -4,7 +4,7 @@
  */
 
 import {styles} from './toolkit-styles.js';
-import {installSprings} from '../motion/springs.js';
+import {installSprings} from '../../motion/springs.js';
 
 let installed = false;
 

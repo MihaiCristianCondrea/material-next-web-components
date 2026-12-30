@@ -53,6 +53,9 @@ export const styles = css`
     color: inherit;
     overflow: visible;
     z-index: 60;
+    transition:
+      overlay var(--mnw-spring-fast-effects-ms, 150ms) allow-discrete,
+      display var(--mnw-spring-fast-effects-ms, 150ms) allow-discrete;
   }
 
   .popover:not([data-open]) {
@@ -78,22 +81,40 @@ export const styles = css`
       0 4px 12px rgba(0, 0, 0, 0.12),
       0 16px 48px rgba(0, 0, 0, 0.16);
     transform-origin: top right;
-    animation: anchored-panel-open 220ms cubic-bezier(0.2, 0, 0, 1) backwards;
+    animation:
+      anchored-panel-fade var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1))
+        backwards,
+      anchored-panel-open var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+    transition: opacity var(--mnw-spring-fast-effects-ms, 150ms)
+      var(--mnw-spring-fast-effects, cubic-bezier(0.31, 0.94, 0.34, 1));
+  }
+
+  .popover:not([data-open]) .panel {
+    opacity: 0;
   }
 
   :host(:dir(rtl)) .panel {
     transform-origin: top left;
   }
 
-  @keyframes anchored-panel-open {
+  @keyframes anchored-panel-fade {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes anchored-panel-open {
+    from {
       transform: translateY(-8px) scale(0.96);
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .popover,
     .panel {
       animation: none;
+      transition: none;
     }
   }
   @media (forced-colors: active) {

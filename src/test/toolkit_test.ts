@@ -253,32 +253,29 @@ suite('toolkit motion', () => {
     assert.isFalse(pager.visited.has(2));
   });
 
-  test('entrance numbers what appears, per interactive screen', async () => {
+  test('entrance counts per screen, and a still screen has none', async () => {
     const root = document.createElement('div');
     document.body.append(root);
-    const draw = (interactive: boolean, extra = false) =>
-      render(
-        html`<mnw-android-screen .app=${APP} ?interactive=${interactive}>
-          <p ${entrance()}></p>
-          <p ${entrance()}></p>
-          ${extra ? html`<p ${entrance()}></p>` : ''}
-        </mnw-android-screen>`,
-        root
-      );
-    draw(true);
-    await until(() => root.querySelectorAll('[data-enter]').length === 2);
-    const steps = () =>
-      [...root.querySelectorAll('p')].map((p) =>
-        p.style.getPropertyValue('--mnw-enter')
-      );
-    assert.deepEqual(steps(), ['0', '1']);
-    draw(true, true);
-    await until(() => root.querySelectorAll('[data-enter]').length === 3);
-    assert.deepEqual(steps(), ['0', '1', '0'], 'only what is new enters');
-    render('', root);
-    draw(false);
-    await new Promise((r) => setTimeout(r, 30));
-    assert.lengthOf(root.querySelectorAll('[data-enter]'), 0);
+    const screen = (interactive: boolean) =>
+      html`<mnw-android-screen
+        style="display:inline-block;width:100px;height:200px"
+        .app=${APP}
+        ?interactive=${interactive}
+      >
+        <p ${entrance()}>One</p>
+        <p ${entrance()}>Two</p>
+      </mnw-android-screen>`;
+    render([screen(true), screen(true), screen(false)], root);
+    const paragraphs = [...root.querySelectorAll('p')];
+    const running = (el: Element) =>
+      el.getAnimations().filter((a) => a.playState === 'running');
+    await until(() =>
+      paragraphs.slice(0, 4).every((p) => running(p).length === 2)
+    );
+    assert.deepEqual(
+      paragraphs.map((p) => running(p)[0]?.effect!.getTiming().delay),
+      [0, 50, 0, 50, undefined, undefined]
+    );
     root.remove();
   });
 });

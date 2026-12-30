@@ -14,7 +14,7 @@ import {previewScreen} from '../../marketing/android/preview-screen.js';
 import {DEFAULT_SETTINGS, settingsOf} from '../domain/settings.js';
 import {saveSettings, setter, type ToolkitState} from '../domain/state.js';
 import type {OnboardingPage, Toolkit} from '../domain/toolkit.js';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {PagerController, followFinger} from '../motion/pager.js';
 import {consentDialog} from '../ui/consent-dialog.js';
 import {loadingIndicator} from '../ui/loading-indicator.js';
@@ -28,8 +28,8 @@ const DEFAULTS = {...DEFAULT_SETTINGS, diagnostics: false, consent: {}};
 
 /**
  * Onboarding's pages side by side (`HorizontalPager`), one per slotted child. It moves with the controller's
- * position and turns a drag into the controller's. Pages in sight have `data-near`, those that have been in sight
- * `data-entered`, and those that have been current `data-visited`.
+ * position and turns a drag into the controller's. Pages in sight have `data-near`, and those that have been current
+ * `data-visited`.
  */
 @customElement('mnw-pager')
 export class MaterialNextPager extends LitElement {
@@ -96,8 +96,6 @@ export class MaterialNextPager extends LitElement {
       [...this.children].forEach((child, i) => {
         child.toggleAttribute('data-near', Math.abs(i - position) < 1);
         (child as HTMLElement).inert = i !== Math.round(position);
-        if (this.controller!.entered.has(i))
-          child.toggleAttribute('data-entered', true);
         if (this.controller!.visited.has(i))
           child.toggleAttribute('data-visited', true);
       });
@@ -344,6 +342,7 @@ export const onboardingScreen = (toolkit: Toolkit): MarketingScreen => {
             (page, i) =>
               html`<section
                 class="mnw-onboarding"
+                data-entrance
                 data-page=${typeof page === 'string' ? page : 'app'}
                 aria-label=${nameOf(page)}
               >

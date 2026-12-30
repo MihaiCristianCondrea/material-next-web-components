@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import {spring, stepSpring, stillMotion} from '../motion/springs.js';
+import {spring, stepSpring, stillMotion} from '../../motion/springs.js';
 
 /** `PagerDefaults`: a release faster than this turns the page (400 dp/s). */
 const FLING = 400;
@@ -18,8 +18,6 @@ const TOUCH_SLOP = 8;
  */
 export class PagerController {
   position: number;
-  /** Pages that have been in sight: their components have played their entrance. */
-  readonly entered = new Set<number>();
   /** Pages that have been the current one. */
   readonly visited = new Set<number>();
   onPage?: (page: number) => void;
@@ -37,7 +35,6 @@ export class PagerController {
     page = 0
   ) {
     this.position = this.target = this.reported = this.clamp(page);
-    this.entered.add(this.position);
     this.visited.add(this.position);
   }
 
@@ -133,8 +130,6 @@ export class PagerController {
 
   private emit() {
     const {page} = this;
-    for (let i = 0; i < this.count; i++)
-      if (Math.abs(i - this.position) < 1) this.entered.add(i);
     this.visited.add(page);
     for (const view of this.views) view(this.position);
     if (page !== this.reported) {

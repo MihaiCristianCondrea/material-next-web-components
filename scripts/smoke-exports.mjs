@@ -10,6 +10,8 @@ const entries = [
   'code-block.js',
   'app-showcase.js',
   'expressive-tab-bar.js',
+  'loading-indicator.js',
+  'motion/index.js',
   'docs-page.js',
   'docs-shell.js',
   'docs-top-app-bar.js',

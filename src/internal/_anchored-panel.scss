@@ -1,6 +1,9 @@
 // The surface and panel of AnchoredPanelController (anchored-panel.ts): a
 // popover placed under its button, and a rounded, raised panel inside it.
 // $width: the panel width, usually a custom property with a default.
+
+@use 'motion';
+
 @mixin styles($width, $surface, $on-surface) {
   // The popover is the positioned box; its UA frame is cleared.
   .popover {
@@ -17,6 +20,10 @@
     color: inherit;
     overflow: visible;
     z-index: 60;
+    // A closed panel stays until it has faded.
+    transition:
+      overlay motion.duration(fast-effects) allow-discrete,
+      display motion.duration(fast-effects) allow-discrete;
   }
 
   .popover:not([data-open]) {
@@ -44,23 +51,37 @@
     transform-origin: top right;
     // backwards, not both: a transform left on the panel after the entrance
     // would become the containing block of anything fixed inside it.
-    animation: anchored-panel-open 220ms cubic-bezier(0.2, 0, 0, 1) backwards;
+    animation:
+      anchored-panel-fade motion.spring(default-effects) backwards,
+      anchored-panel-open motion.spring(default-spatial) backwards;
+    transition: opacity motion.spring(fast-effects);
+  }
+
+  .popover:not([data-open]) .panel {
+    opacity: 0;
   }
 
   :host(:dir(rtl)) .panel {
     transform-origin: top left;
   }
 
-  @keyframes anchored-panel-open {
+  @keyframes anchored-panel-fade {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes anchored-panel-open {
+    from {
       transform: translateY(-8px) scale(0.96);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .popover,
     .panel {
       animation: none;
+      transition: none;
     }
   }
 

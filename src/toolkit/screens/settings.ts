@@ -7,7 +7,7 @@ import '@material/web/icon/icon.js';
 import '@material/web/iconbutton/icon-button.js';
 import '@material/web/textfield/outlined-text-field.js';
 import {html, nothing} from 'lit';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import type {Toolkit, ToolkitScreen} from '../domain/toolkit.js';
 import {setter} from '../domain/state.js';
 import {symbol} from '../ui/parts.js';

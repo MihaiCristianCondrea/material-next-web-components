@@ -33,6 +33,8 @@ import type {
   LauncherItemId,
   LauncherItemKind,
 } from '../domain/launcher-item.js';
+import {componentEntrance} from '../../motion/entrance.js';
+import {spring, springCurve} from '../../motion/springs.js';
 import {styles} from './product-launcher-styles.js';
 
 export type LauncherChangeEvent = CustomEvent<{favoriteIds: LauncherItemId[]}>;
@@ -74,6 +76,7 @@ const listAttribute = {
  * @csspart panel - The panel surface.
  */
 @customElement('mnw-product-launcher')
+@componentEntrance()
 export class MaterialNextProductLauncher extends LitElement {
   static override styles = styles;
 
@@ -612,17 +615,13 @@ export class MaterialNextProductLauncher extends LitElement {
         ghost.remove();
         this.ghosts.delete(ghost);
       };
-      const animation = this.animateElement(
-        ghost,
-        [
-          {transform: ghost.style.transform, opacity: 1},
-          {
-            transform: `translate3d(${box.left}px, ${box.top}px, 0) scale(1)`,
-            opacity: 1,
-          },
-        ],
-        180
-      );
+      const animation = this.animateElement(ghost, [
+        {transform: ghost.style.transform, opacity: 1},
+        {
+          transform: `translate3d(${box.left}px, ${box.top}px, 0) scale(1)`,
+          opacity: 1,
+        },
+      ]);
       if (animation) void animation.finished.then(remove, remove);
       else remove();
     });
@@ -672,15 +671,12 @@ export class MaterialNextProductLauncher extends LitElement {
   private animateElement(
     element: HTMLElement,
     frames: Keyframe[],
-    duration = 240
+    curve = springCurve(spring('defaultSpatial'))
   ) {
     this.motions.get(element)?.cancel();
     this.motions.delete(element);
     if (prefersReducedMotion() || !element.animate) return;
-    const animation = element.animate(frames, {
-      duration,
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
-    });
+    const animation = element.animate(frames, curve);
     this.motions.set(element, animation);
     const release = () => {
       if (this.motions.get(element) === animation) this.motions.delete(element);
@@ -724,7 +720,7 @@ export class MaterialNextProductLauncher extends LitElement {
           {opacity: 0, translate: '0 6px'},
           {opacity: 1, translate: '0 0'},
         ],
-        180
+        springCurve(spring('slowEffects'))
       );
     }
   }

@@ -98,6 +98,14 @@
       "types": "./dist/expressive-tab-bar.d.ts",
       "default": "./dist/expressive-tab-bar.js"
     },
+    "./loading-indicator.js": {
+      "types": "./dist/loading-indicator.d.ts",
+      "default": "./dist/loading-indicator.js"
+    },
+    "./motion.js": {
+      "types": "./dist/motion/index.d.ts",
+      "default": "./dist/motion/index.js"
+    },
     "./docs-page.js": {
       "types": "./dist/docs-page.d.ts",
       "default": "./dist/docs-page.js"
@@ -173,6 +181,7 @@
     "bin/",
     "README.md",
     "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
     "CHANGELOG.md",
     "custom-elements.json"
   ],

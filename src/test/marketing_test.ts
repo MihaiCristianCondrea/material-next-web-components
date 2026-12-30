@@ -482,7 +482,8 @@ suite('marketing hub', () => {
     let begin = () => {};
     document.startViewTransition = ((update: () => void) => {
       begin = update;
-      return {ready: new Promise(() => {})};
+      const never = new Promise(() => {});
+      return {ready: never, finished: never, updateCallbackDone: never};
     }) as unknown as typeof document.startViewTransition;
     const root = await fixture<HTMLDivElement>(html`<div></div>`);
     const hub = mountMarketingHub({

@@ -12,8 +12,6 @@ import {scrollbarStyles} from '../../scrollbar-styles.js';
 export const styles = css`
   ${scrollbarStyles}
   :host {
-    --_ease: cubic-bezier(0.2, 0, 0, 1);
-    --_spring: cubic-bezier(0.34, 1.36, 0.64, 1);
     --_panel: light-dark(#e9eef6, #2d2e30);
     --_card: light-dark(#f8fafd, #1b1b1b);
     --_well: light-dark(#e9eef6, #2d2e30);
@@ -80,6 +78,9 @@ export const styles = css`
     --md-focus-ring-color: var(--_primary);
     overflow: visible;
     z-index: 60;
+    transition:
+      overlay var(--mnw-spring-fast-effects-ms, 150ms) allow-discrete,
+      display var(--mnw-spring-fast-effects-ms, 150ms) allow-discrete;
   }
 
   .popover:not([data-open]) {
@@ -105,16 +106,32 @@ export const styles = css`
       0 16px 48px rgba(0, 0, 0, 0.16);
     font-family: inherit;
     transform-origin: top right;
-    animation: open 260ms var(--_spring) both;
+    animation:
+      fade var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1))
+        backwards,
+      open var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+    transition: opacity var(--mnw-spring-fast-effects-ms, 150ms)
+      var(--mnw-spring-fast-effects, cubic-bezier(0.31, 0.94, 0.34, 1));
   }
 
   :host(:dir(rtl)) .panel {
     transform-origin: top left;
   }
 
-  @keyframes open {
+  .popover:not([data-open]) .panel {
+    opacity: 0;
+  }
+
+  @keyframes fade {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes open {
+    from {
       transform: translateY(-8px) scale(0.94);
     }
   }
@@ -212,8 +229,10 @@ export const styles = css`
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
-      background-color 180ms var(--_ease),
-      box-shadow 180ms var(--_ease);
+      background-color var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1)),
+      box-shadow var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
     --md-focus-ring-shape: 16px;
   }
 
@@ -441,6 +460,8 @@ export const styles = css`
     .tile--editing {
       animation: none;
     }
+    .popover,
+    .panel,
     .tile,
     .tile--editing {
       transition: none;

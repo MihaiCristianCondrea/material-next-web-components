@@ -7,6 +7,7 @@ import '@material/web/focus/md-focus-ring.js';
 import '@material/web/ripple/ripple.js';
 import {LitElement, html, type PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './navigation-group-styles.js';
 
 /**
@@ -18,6 +19,7 @@ import {styles} from './navigation-group-styles.js';
  * @csspart toggle - The category button.
  */
 @customElement('mnw-navigation-group')
+@componentEntrance()
 export class MaterialNextNavigationGroup extends LitElement {
   static override styles = styles;
   /** Category name. */

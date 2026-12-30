@@ -62,6 +62,16 @@ for (const name of Object.keys(toolkit)) {
   }
 }
 
+const motion = await import(pathToFileURL('dist/motion/index.js').href);
+const motionPage = read('docs-src/guides/motion.md');
+for (const name of Object.keys(motion)) {
+  if (!new RegExp(`\`${name}\\b`).test(motionPage)) {
+    problems.push(
+      `motion.js exports ${name}, missing from docs-src/guides/motion.md`
+    );
+  }
+}
+
 const pages = [
   ...readdirSync('docs-src/examples').map((f) => join('docs-src/examples', f)),
   ...readdirSync('docs-src/guides').map((f) => join('docs-src/guides', f)),
@@ -131,5 +141,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Documentation coverage: ${Object.keys(marketing).length} marketing, ${Object.keys(launcher).length} launcher, ${Object.keys(appShell).length} app shell, ${Object.keys(theme).length} theme and ${Object.keys(toolkit).length} toolkit exports, every element and package export documented, ${used.size} demos wired.`
+  `Documentation coverage: ${Object.keys(marketing).length} marketing, ${Object.keys(launcher).length} launcher, ${Object.keys(appShell).length} app shell, ${Object.keys(theme).length} theme, ${Object.keys(motion).length} motion and ${Object.keys(toolkit).length} toolkit exports, every element and package export documented, ${used.size} demos wired.`
 );

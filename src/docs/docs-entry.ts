@@ -18,11 +18,19 @@ import '../docs-table-of-contents.js';
 import '../docs-top-app-bar.js';
 import '../docs-vertical-tabs.js';
 import '../expressive-tab-bar.js';
+import '../loading-indicator.js';
 import '../material-next-home.js';
 import '../marketing/index.js';
 import '../launcher/index.js';
 import '../theme/index.js';
 import {configureMarketingAssets} from '../marketing/index.js';
+import {
+  enter,
+  pageTransition,
+  spring,
+  springCurve,
+  type PageMove,
+} from '../motion/index.js';
 import {runDemos} from './demos/index.js';
 
 // The site root is where this bundle is served, which keeps every URL working
@@ -31,6 +39,7 @@ const siteRoot = new URL('./', import.meta.url);
 configureMarketingAssets({base: new URL('material-next/', siteRoot).href});
 
 const contentSelector = '.docs-route-content';
+const SIDEBAR = '.docs-layout__sidebar';
 let currentPageUrl = new URL(window.location.href);
 let activeController: AbortController | undefined;
 let tocObserver: IntersectionObserver | undefined;
@@ -109,7 +118,7 @@ const positionSiteIndicator = (animate = true) => {
       },
       {left: `${target.left - box.left}px`, width: `${target.width}px`},
     ],
-    {duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)'}
+    springCurve(spring('defaultSpatial'))
   );
 };
 
@@ -199,6 +208,10 @@ const trackToc = () => {
   headings.forEach((h) => tocObserver!.observe(h));
 };
 
+/** The pages' own cards and headers, which come in like the elements do. */
+const ENTERING =
+  '.page-header, .home-hero, .home-section, .feature, .catalog-card';
+
 /** Everything a freshly shown page needs: demos, the TOC tracker, the side nav. */
 const enhancePage = () => {
   disposeDemos();
@@ -206,6 +219,8 @@ const enhancePage = () => {
   disposeDemos = content ? runDemos(content) : () => {};
   trackToc();
   syncSideNav();
+  for (const el of content?.querySelectorAll<HTMLElement>(ENTERING) ?? [])
+    enter(el);
 };
 
 const replaceContent = (html: string) => {
@@ -214,8 +229,43 @@ const replaceContent = (html: string) => {
   const incoming = next.querySelector(contentSelector);
   if (!current || !incoming) return false;
   document.title = next.title;
+  // The side navigation of the page before stays, so the new one does not come in again.
+  if (current.querySelector(SIDEBAR))
+    incoming.querySelector(SIDEBAR)?.setAttribute('data-motion', 'none');
   current.replaceWith(document.importNode(incoming, true));
   return true;
+};
+
+const showPage = (html: string, url: URL, push: boolean) => {
+  // The history entry first, so the new content's relative URLs resolve
+  // against the page they were written for.
+  if (push) history.pushState(null, '', url.href);
+  currentPageUrl = new URL(url.href);
+  if (!replaceContent(html)) return false;
+  updateSiteNav(url);
+  enhancePage();
+  if (url.hash) scrollToHash(url.hash);
+  else window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+  const heading = document.querySelector<HTMLElement>(`${contentSelector} h1`);
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+  return true;
+};
+
+/** A page of another section comes from that section's side of the app bar. */
+const moveTo = (url: URL): PageMove => {
+  const path = url.pathname.slice(siteRoot.pathname.length - 1);
+  const sections = [
+    ...document.querySelectorAll<HTMLAnchorElement>('.site-tab-link'),
+  ];
+  const from = sections.findIndex((link) => link.hasAttribute('aria-current'));
+  const to = sections.findIndex(({dataset: {routePrefix = '/'}}) =>
+    routePrefix === '/' ? path === '/' : path.startsWith(routePrefix)
+  );
+  if (to < 0 || to === from) return 'open';
+  return to > from ? 'next' : 'previous';
 };
 
 const navigateTo = async (url: URL, {push = true} = {}) => {
@@ -237,23 +287,20 @@ const navigateTo = async (url: URL, {push = true} = {}) => {
     if (!response.ok) return false;
     const html = await response.text();
     if (controller.signal.aborted) return true;
-    // The history entry first, so the new content's relative URLs resolve
-    // against the page they were written for.
-    if (push) history.pushState(null, '', url.href);
-    currentPageUrl = new URL(url.href);
-    if (!replaceContent(html)) return false;
-    updateSiteNav(url);
-    enhancePage();
-    if (url.hash) scrollToHash(url.hash);
-    else window.scrollTo({top: 0, left: 0, behavior: 'instant'});
-    const heading = document.querySelector<HTMLElement>(
-      `${contentSelector} h1`
+    let shown = false;
+    await pageTransition(
+      () => {
+        shown = showPage(html, url, push);
+      },
+      {
+        move: push ? moveTo(url) : 'back',
+        keep: () => [
+          document.querySelector('mnw-docs-top-app-bar'),
+          document.querySelector(SIDEBAR),
+        ],
+      }
     );
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.focus({preventScroll: true});
-    }
-    return true;
+    return shown;
   } catch (error) {
     if ((error as DOMException).name === 'AbortError') return true;
     console.warn('Falling back to a full page load:', error);

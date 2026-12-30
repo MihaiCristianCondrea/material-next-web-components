@@ -1,0 +1,70 @@
+// App Toolkit's springs (src/motion/springs.ts) in a stylesheet. The document carries them as custom properties once an
+// element is on the page; until then Material's web curves for the same springs stand in.
+
+@use 'sass:list';
+@use 'sass:map';
+
+$_fallbacks: (
+  // Things that move and settle with a little overshoot.
+  fast-spatial: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+  default-spatial: 500ms cubic-bezier(0.38, 1.21, 0.22, 1),
+  // Color and opacity, which never overshoot.
+  fast-effects: 150ms cubic-bezier(0.31, 0.94, 0.34, 1),
+  default-effects: 200ms cubic-bezier(0.34, 0.8, 0.34, 1),
+  slow-effects: 300ms cubic-bezier(0.34, 0.88, 0.34, 1),
+  // Things that move against an edge, where an overshoot would show a gap.
+  medium-low: 400ms cubic-bezier(0.2, 0, 0, 1),
+);
+
+@function duration($spring) {
+  @return var(
+    --mnw-spring-#{$spring}-ms,
+    #{list.nth(map.get($_fallbacks, $spring), 1)}
+  );
+}
+
+@function easing($spring) {
+  @return var(
+    --mnw-spring-#{$spring},
+    #{list.nth(map.get($_fallbacks, $spring), 2)}
+  );
+}
+
+// Duration and easing, for `transition: transform motion.spring(fast-spatial)`.
+@function spring($spring) {
+  @return duration($spring) easing($spring);
+}
+
+// AnimatedIconButtonDirection: what an app bar holds comes in from its own side, once the bar is there.
+@mixin from-start {
+  @include _from-side(-16px);
+}
+@mixin from-end {
+  @include _from-side(16px);
+}
+@mixin _from-side($offset) {
+  --_side: #{$offset};
+  animation:
+    motion-fade spring(slow-effects) backwards,
+    motion-side spring(default-spatial) backwards;
+  &:dir(rtl) {
+    --_side: #{-1 * $offset};
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+// Once per stylesheet that uses the mixins above.
+@mixin keyframes {
+  @keyframes motion-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes motion-side {
+    from {
+      translate: var(--_side) 0;
+    }
+  }
+}

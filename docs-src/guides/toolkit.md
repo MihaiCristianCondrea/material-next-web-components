@@ -172,16 +172,7 @@ const reminders = {
 
 ### Motion
 
-`entrance()` is App Toolkit's `componentEntrance()`: the element fades in and rises when its screen opens, 50 ms after the one before it, and never again on a state change. Captures, videos and people who prefer reduced motion get the settled screen.
-
-The springs are Compose's, as `linear()` easings on the document: `--mnw-spring-default-spatial` is the curve and `--mnw-spring-default-spatial-ms` its duration, and so on for `fast-` and `slow-`, `spatial` and `effects`.
-
-```css
-.card {
-  transition: scale var(--mnw-spring-fast-spatial-ms)
-    var(--mnw-spring-fast-spatial);
-}
-```
+The screens move with the library's [motion](../motion/): `entrance()` is App Toolkit's `componentEntrance()`, and the springs are Compose's, in the `tempo` you set. `toolkit.js` exports all of `motion.js`, so an app needs one import.
 
 ## Exports
 
@@ -218,7 +209,7 @@ The springs are Compose's, as `linear()` easings on the document: `--mnw-spring-
 | `switchCard(options)`, `infoMessage(text, options?)`, `radioRows(options)`         | A page's main switch, its explanation, and a list to pick one value from.                           |
 | `loadingState(text?)`, `messageState(options)`                                     | Loading, and nothing to show or an error with its action.                                           |
 | `screenState(phase, options)`, `phasePresets(phases)`                              | Draws `ready`, `loading`, `empty` or `error`, and the inspector's presets for them.                 |
-| `loadingIndicator(options?)`                                                       | Material 3's morphing shape.                                                                        |
+| `loadingIndicator(options?)`                                                       | [`<mnw-loading-indicator>`](../../examples/loading-indicator/), at a `size` in dp.                  |
 | `alertDialog(options)`, `choiceDialog(options)`                                    | Overlays for `previewScreen()`: a dialog, and one with a list to pick from.                         |
 | `consentDialog(state, toolkit, options?)`, `changelogSheet(state, toolkit, close)` | The privacy choices and the changelog, as overlays.                                                 |
 | `themeModePicker(state, toolkit)`, `palettePicker(state, toolkit)`                 | The theme page's pickers.                                                                           |
@@ -227,14 +218,10 @@ The springs are Compose's, as `linear()` easings on the document: `--mnw-spring-
 
 ### Motion
 
-| Export                                                              |                                                                                               |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `entrance(index?)`                                                  | The entrance, on an element: `<div ${entrance()}>`.                                           |
-| `installSprings(tempo?)`                                            | Sets the tempo and writes the springs' custom properties.                                     |
-| `TEMPOS`, `spring(name)`                                            | The three tempos' springs, and one of the tempo in use.                                       |
-| `springCurve(spring)`, `stepSpring(spring, state, target, seconds)` | A spring as an easing and its duration, and one step of it for motion a finger can interrupt. |
-| `PagerController`, `followFinger(el, controller)`                   | Compose's pager state, and what drags it.                                                     |
-| `stillMotion()`                                                     | Whether nothing should move: reduced motion, or a capture.                                    |
+| Export                                                                                                                                                    |                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `entrance`, `enter`, `componentEntrance`, `pageTransition`, `slidePage`, `installSprings`, `spring`, `springCurve`, `stepSpring`, `TEMPOS`, `stillMotion` | The library's [motion](../motion/).       |
+| `PagerController`, `followFinger(el, controller)`                                                                                                         | Compose's pager state, and what drags it. |
 
 ### Elements
 

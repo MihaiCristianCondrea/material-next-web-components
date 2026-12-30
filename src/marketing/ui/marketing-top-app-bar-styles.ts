@@ -28,8 +28,10 @@ export const styles = css`
     display: block;
     background: var(--mnw-hub-bg);
     transition:
-      background-color 200ms cubic-bezier(0.2, 0, 0, 1),
-      box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+      background-color var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1)),
+      box-shadow var(--mnw-spring-default-effects-ms, 200ms)
+        var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
   }
 
   :host([scrolled]) {
@@ -47,6 +49,24 @@ export const styles = css`
     padding: 0 var(--mnw-hub-gutter, 16px);
   }
 
+  .brand {
+    --_side: -16px;
+    animation:
+      motion-fade var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1))
+        backwards,
+      motion-side var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+  }
+  .brand:dir(rtl) {
+    --_side: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand {
+      animation: none;
+    }
+  }
   .brand {
     display: inline-flex;
     align-items: center;
@@ -83,6 +103,16 @@ export const styles = css`
   @media (prefers-reduced-motion: reduce) {
     :host {
       transition: none;
+    }
+  }
+  @keyframes motion-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes motion-side {
+    from {
+      translate: var(--_side) 0;
     }
   }
 `;

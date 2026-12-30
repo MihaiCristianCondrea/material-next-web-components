@@ -6,7 +6,7 @@
 import {html} from 'lit';
 import {setter} from '../domain/state.js';
 import type {Toolkit} from '../domain/toolkit.js';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {generalButton} from '../ui/parts.js';
 import {settingsList} from '../ui/preferences.js';
 import {toolkitPage} from './page.js';

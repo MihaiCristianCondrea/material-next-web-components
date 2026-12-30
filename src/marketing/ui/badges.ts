@@ -6,6 +6,7 @@
 import {LitElement, html, svg} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {marketingAsset} from './assets.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './badges-styles.js';
 
 /** Trademark line for pages displaying the Google Play badge. */
@@ -21,6 +22,7 @@ export const PLAY_TRADEMARK =
  * @cssprop --mnw-play-badge-height - Badge height, clear space included. Default `56px`.
  */
 @customElement('mnw-play-badge')
+@componentEntrance()
 export class MaterialNextPlayBadge extends LitElement {
   static override styles = styles;
 
@@ -50,6 +52,7 @@ const githubMark = svg`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0
 
 /** A link to the app's source repository, with GitHub's mark. */
 @customElement('mnw-github-badge')
+@componentEntrance()
 export class MaterialNextGithubBadge extends LitElement {
   static override styles = styles;
 

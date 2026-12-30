@@ -8,19 +8,18 @@
  * the screens every App Toolkit app has; the rest is what they are built from, for the app's own.
  *
  *   domain/   settings, strings, the changelog and what an app configures: pure, no DOM
- *   motion/   Compose's springs, `componentEntrance()` and the pager
+ *   motion/   the pager; the springs, the entrance and the page transitions are the library's (`../motion/`)
  *   ui/       the shared components, as templates in light DOM, and their stylesheet
  *   screens/  onboarding, settings, help and support
  */
 
+export * from '../motion/index.js';
 export * from './domain/changelog.js';
 export * from './domain/settings.js';
 export * from './domain/state.js';
 export * from './domain/strings.js';
 export * from './domain/toolkit.js';
-export * from './motion/entrance.js';
 export * from './motion/pager.js';
-export * from './motion/springs.js';
 export * from './ui/changelog-sheet.js';
 export * from './ui/confetti.js';
 export * from './ui/consent-dialog.js';

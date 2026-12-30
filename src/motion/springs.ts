@@ -9,7 +9,7 @@
  * custom properties that `installSprings()` writes.
  */
 
-import {prefersReducedMotion} from '../../internal/environment.js';
+import {prefersReducedMotion} from '../internal/environment.js';
 
 export interface Spring {
   damping: number;
@@ -80,23 +80,38 @@ export const stepSpring = (
 
 const curves = new Map<string, {easing: string; duration: number}>();
 
-/** A spring from 0 to 1 as a CSS `linear()` easing and its length in milliseconds. */
-export const springCurve = (spec: Spring) => {
-  const key = `${spec.damping}/${spec.stiffness}`;
+/** Material's emphasized curve, for browsers that cannot draw a spring. */
+const EMPHASIZED = 'cubic-bezier(0.2, 0, 0, 1)';
+const drawsSprings =
+  globalThis.CSS?.supports?.('transition-timing-function', 'linear(0, 1)') ??
+  true;
+
+/**
+ * A spring from 0 to 1 as a CSS `linear()` easing and its length in milliseconds: until it rests, or for `seconds` when
+ * the motion around it has its own length.
+ */
+export const springCurve = (spec: Spring, seconds?: number) => {
+  const key = `${spec.damping}/${spec.stiffness}/${seconds}`;
   const known = curves.get(key);
   if (known) return known;
   const dt = 1 / 120;
   const points = [0];
   let state: SpringState = {value: 0, velocity: 0};
-  for (let t = 0; t < 3; t += dt) {
+  for (let t = 0; t < (seconds ?? 3) - dt / 2; t += dt) {
     state = stepSpring(spec, state, 1, dt);
     points.push(state.value);
-    if (Math.abs(1 - state.value) < 0.0015 && Math.abs(state.velocity) < 0.02)
+    if (
+      !seconds &&
+      Math.abs(1 - state.value) < 0.0015 &&
+      Math.abs(state.velocity) < 0.02
+    )
       break;
   }
   points[points.length - 1] = 1;
   const curve = {
-    easing: `linear(${points.map((p) => +p.toFixed(4)).join(', ')})`,
+    easing: drawsSprings
+      ? `linear(${points.map((p) => +p.toFixed(4)).join(', ')})`
+      : EMPHASIZED,
     duration: Math.round((points.length - 1) * dt * 1000),
   };
   curves.set(key, curve);

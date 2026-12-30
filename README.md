@@ -59,6 +59,10 @@ import 'material-next-web-components/code-block.js';
 Drawer categories use `<mnw-navigation-group>` from `app-shell.js`. The shared
 copyright bar is `<mnw-site-footer>` from `site-footer.js`, with a slot for social links.
 
+## Motion
+
+Every element moves the way App Toolkit does on Android: it fades in and rises when it is first seen, moves on Compose's springs, and pages slide in from their own side. `material-next-web-components/motion.js` has the same entrance, springs and page transitions for the rest of a product. See the [guide](https://mihaicristiancondrea.github.io/material-next-web-components/guides/motion/).
+
 ## Marketing hub
 
 `material-next-web-components/marketing.js` is a ready-made marketing hub for Android apps built with App Toolkit for Android, in the spirit of App Toolkit itself: the library does the heavy lifting, and each app's `marketing/ui` keeps only what is about the app. The app supplies:

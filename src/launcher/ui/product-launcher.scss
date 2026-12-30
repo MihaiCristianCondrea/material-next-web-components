@@ -1,12 +1,10 @@
 // Google-style apps panel: one rounded favorites surface above a plain grid.
 // Artwork stays stable; only the tile surface highlights on hover.
 
+@use '../../internal/motion';
 @use '../../internal/a11y';
 
 :host {
-  --_ease: cubic-bezier(0.2, 0, 0, 1);
-  // Expressive "fast spatial" spring, for things that move.
-  --_spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --_panel: light-dark(#e9eef6, #2d2e30);
   --_card: light-dark(#f8fafd, #1b1b1b);
   --_well: light-dark(#e9eef6, #2d2e30);
@@ -74,6 +72,10 @@
   --md-focus-ring-color: var(--_primary);
   overflow: visible;
   z-index: 60;
+  // A closed panel stays until it has faded.
+  transition:
+    overlay motion.duration(fast-effects) allow-discrete,
+    display motion.duration(fast-effects) allow-discrete;
 }
 
 .popover:not([data-open]) {
@@ -99,16 +101,28 @@
     0 16px 48px rgb(0 0 0 / 0.16);
   font-family: inherit;
   transform-origin: top right;
-  animation: open 260ms var(--_spring) both;
+  animation:
+    fade motion.spring(default-effects) backwards,
+    open motion.spring(default-spatial) backwards;
+  transition: opacity motion.spring(fast-effects);
 }
 
 :host(:dir(rtl)) .panel {
   transform-origin: top left;
 }
 
-@keyframes open {
+.popover:not([data-open]) .panel {
+  opacity: 0;
+}
+
+@keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes open {
+  from {
     transform: translateY(-8px) scale(0.94);
   }
 }
@@ -208,8 +222,8 @@ h2 {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 180ms var(--_ease),
-    box-shadow 180ms var(--_ease);
+    background-color motion.spring(default-effects),
+    box-shadow motion.spring(default-effects);
   --md-focus-ring-shape: 16px;
 }
 
@@ -439,6 +453,8 @@ h2 {
     animation: none;
   }
 
+  .popover,
+  .panel,
   .tile,
   .tile--editing {
     transition: none;

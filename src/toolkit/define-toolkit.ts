@@ -15,7 +15,7 @@ import {
   type ToolkitConfig,
   type ToolkitScreen,
 } from './domain/toolkit.js';
-import {installSprings, type MotionTempo} from './motion/springs.js';
+import {installSprings, type MotionTempo} from '../motion/springs.js';
 import {aboutScreen, advancedScreen} from './screens/about.js';
 import {displayScreen} from './screens/display.js';
 import {helpScreen} from './screens/help.js';

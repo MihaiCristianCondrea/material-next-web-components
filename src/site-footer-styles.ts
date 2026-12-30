@@ -17,6 +17,7 @@ export const styles = css`
     width: min(100%, var(--mnw-site-footer-max-width, 900px));
     margin-inline: auto;
     padding: 0 16px 24px;
+    overflow: clip;
     color: var(--md-sys-color-on-surface-variant, #44474c);
   }
 

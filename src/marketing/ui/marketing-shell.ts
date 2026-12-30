@@ -20,6 +20,7 @@ import type {
   AppShellNavigationMode,
 } from '../../app-shell/index.js';
 import './preview-controls.js';
+import {entrance} from '../../motion/entrance.js';
 import {styles} from './marketing-shell-styles.js';
 
 /**
@@ -159,7 +160,7 @@ export class MaterialNextMarketingShell extends LitElement {
         <section id="catalog" tabindex="-1" aria-label="Screens">
           <div class="grid">
             <slot
-              ><div class="empty">
+              ><div class="empty" ${entrance()}>
                 <slot name="empty">No screens available.</slot>
               </div></slot
             >

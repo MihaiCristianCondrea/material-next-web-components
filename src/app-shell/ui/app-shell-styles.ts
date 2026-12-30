@@ -21,8 +21,6 @@ export const styles = css`
     --_on-surface: var(--md-sys-color-on-surface, #1b1c1e);
     --_on-surface-variant: var(--md-sys-color-on-surface-variant, #44474c);
     --_outline-variant: var(--md-sys-color-outline-variant, #c4c7cd);
-    --_enter: cubic-bezier(0.05, 0.7, 0.1, 1);
-    --_exit: cubic-bezier(0.3, 0, 0.8, 0.15);
     display: block;
     min-height: 100dvh;
     background: var(--_surface);
@@ -94,9 +92,10 @@ export const styles = css`
       0 2px 6px rgba(0, 0, 0, 0.12);
     transform: none;
     transition:
-      transform 250ms var(--_enter),
-      overlay 250ms allow-discrete,
-      display 250ms allow-discrete;
+      transform var(--mnw-spring-medium-low-ms, 400ms)
+        var(--mnw-spring-medium-low, cubic-bezier(0.2, 0, 0, 1)),
+      overlay var(--mnw-spring-medium-low-ms, 400ms) allow-discrete,
+      display var(--mnw-spring-medium-low-ms, 400ms) allow-discrete;
   }
 
   @supports not selector(:popover-open) {
@@ -107,8 +106,11 @@ export const styles = css`
   .drawer[popover]:not(:popover-open) {
     display: none;
     transform: translateX(-100%);
-    transition-duration: 200ms;
-    transition-timing-function: var(--_exit);
+    transition-duration: var(--mnw-spring-default-effects-ms, 200ms);
+    transition-timing-function: var(
+      --mnw-spring-default-effects,
+      cubic-bezier(0.34, 0.8, 0.34, 1)
+    );
   }
 
   :host(:dir(rtl)) .drawer[popover] {
@@ -123,9 +125,10 @@ export const styles = css`
     background: rgba(0, 0, 0, 0.32);
     opacity: 1;
     transition:
-      opacity 250ms linear,
-      overlay 250ms allow-discrete,
-      display 250ms allow-discrete;
+      opacity var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1)),
+      overlay var(--mnw-spring-slow-effects-ms, 300ms) allow-discrete,
+      display var(--mnw-spring-slow-effects-ms, 300ms) allow-discrete;
   }
 
   .drawer:not(:popover-open)::backdrop {
@@ -133,7 +136,8 @@ export const styles = css`
   }
 
   .drawer:popover-open {
-    animation: drawer-in 250ms var(--_enter);
+    animation: drawer-in var(--mnw-spring-medium-low-ms, 400ms)
+      var(--mnw-spring-medium-low, cubic-bezier(0.2, 0, 0, 1));
   }
 
   :host(:dir(rtl)) .drawer:popover-open {
@@ -141,7 +145,8 @@ export const styles = css`
   }
 
   .drawer:popover-open::backdrop {
-    animation: scrim-in 250ms linear;
+    animation: scrim-in var(--mnw-spring-slow-effects-ms, 300ms)
+      var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1));
   }
 
   @keyframes drawer-in {
@@ -246,7 +251,8 @@ export const styles = css`
     min-height: var(--_bar-height);
     padding: 12px 24px;
     background: var(--_surface);
-    transition: background-color 150ms linear;
+    transition: background-color var(--mnw-spring-default-effects-ms, 200ms)
+      var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));
   }
 
   :host([scrolled][layout='modal']:not([appearance='outlined'])) .bar {
@@ -261,6 +267,24 @@ export const styles = css`
     display: none;
   }
 
+  .leading {
+    --_side: -16px;
+    animation:
+      motion-fade var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1))
+        backwards,
+      motion-side var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+  }
+  .leading:dir(rtl) {
+    --_side: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leading {
+      animation: none;
+    }
+  }
   .leading {
     flex: none;
     margin-inline-start: -8px;
@@ -278,6 +302,24 @@ export const styles = css`
     white-space: nowrap;
   }
 
+  .actions {
+    --_side: 16px;
+    animation:
+      motion-fade var(--mnw-spring-slow-effects-ms, 300ms)
+        var(--mnw-spring-slow-effects, cubic-bezier(0.34, 0.88, 0.34, 1))
+        backwards,
+      motion-side var(--mnw-spring-default-spatial-ms, 500ms)
+        var(--mnw-spring-default-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+        backwards;
+  }
+  .actions:dir(rtl) {
+    --_side: -16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .actions {
+      animation: none;
+    }
+  }
   .actions {
     display: flex;
     flex: none;
@@ -341,6 +383,16 @@ export const styles = css`
     .bar {
       transition: none;
       animation: none;
+    }
+  }
+  @keyframes motion-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes motion-side {
+    from {
+      translate: var(--_side) 0;
     }
   }
 `;

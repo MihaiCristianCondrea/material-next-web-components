@@ -1505,3 +1505,42 @@ mnw-screen-card {
     transition: none;
   }
 }
+
+// Loading indicator and motion demos ------------------------------------------
+
+.demo-loading {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.demo-loading__large {
+  --mnw-loading-indicator-size: 96px;
+  --mnw-loading-indicator-color: var(--md-sys-color-tertiary);
+}
+
+.demo-motion {
+  overflow: clip;
+}
+
+.demo-motion__view {
+  display: grid;
+  gap: 4px;
+
+  p {
+    margin: 0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: var(--md-sys-color-surface-container-high);
+
+    &:first-child {
+      border-start-start-radius: 20px;
+      border-start-end-radius: 20px;
+    }
+
+    &:last-child {
+      border-end-start-radius: 20px;
+      border-end-end-radius: 20px;
+    }
+  }
+}

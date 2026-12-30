@@ -10,7 +10,9 @@ const ENTRY_POINTS = {
 };
 
 const importPathOf = (modulePath) => {
-  const entry = Object.entries(ENTRY_POINTS).find(([folder]) => modulePath.startsWith(folder));
+  const entry = Object.entries(ENTRY_POINTS).find(([folder]) =>
+    modulePath.startsWith(folder)
+  );
   if (entry) return `material-next-web-components/${entry[1]}`;
   return `material-next-web-components/${modulePath.replace(/^src\//, '').replace(/\.ts$/, '.js')}`;
 };
@@ -33,17 +35,22 @@ module.exports = class Api {
 
   render(data) {
     const pages = data.collections.reference ?? [];
-    const pageFor = (tag) => pages.find((p) => [].concat(p.data.tagName ?? []).includes(tag));
+    const pageFor = (tag) =>
+      pages.find((p) => [].concat(p.data.tagName ?? []).includes(tag));
     const all = elements();
     const groups = site.categories
       .filter((c) => c.id !== 'guides')
       .map((category) => ({
         category,
-        members: all.filter((e) => pageFor(e.tagName)?.data.category === category.id),
+        members: all.filter(
+          (e) => pageFor(e.tagName)?.data.category === category.id
+        ),
       }));
     const unlisted = all.filter((e) => !pageFor(e.tagName));
     if (unlisted.length) {
-      throw new Error(`Elements without a reference page: ${unlisted.map((e) => e.tagName).join(', ')}`);
+      throw new Error(
+        `Elements without a reference page: ${unlisted.map((e) => e.tagName).join(', ')}`
+      );
     }
     const intro = `<p>Each element's page has a live demo and usage notes; this page collects the generated API of all of them. A property marked <em>Property only</em> has no attribute: set it from JavaScript (objects, arrays and callbacks are always property only). Boolean attributes are on when present.</p>
 <p>The JavaScript API of the marketing hub (controllers, <code>ScreenHost</code>, types) is listed on <a href="${relative(
@@ -54,7 +61,10 @@ module.exports = class Api {
       intro +
       groups
         .map(
-          ({category, members}) => `<h2 id="${category.id}">${escapeHtml(category.label)}</h2>
+          ({
+            category,
+            members,
+          }) => `<h2 id="${category.id}">${escapeHtml(category.label)}</h2>
 ${members
   .map((e) => {
     const page = pageFor(e.tagName);
@@ -71,4 +81,3 @@ ${apiTables(e.tagName)}`;
     );
   }
 };
-

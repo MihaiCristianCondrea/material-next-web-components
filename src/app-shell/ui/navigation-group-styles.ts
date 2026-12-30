@@ -56,7 +56,8 @@ export const styles = css`
   }
 
   .chevron {
-    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform var(--mnw-spring-fast-spatial-ms, 350ms)
+      var(--mnw-spring-fast-spatial, cubic-bezier(0.42, 1.67, 0.21, 0.9));
   }
 
   :host([open]) .chevron {
@@ -68,8 +69,9 @@ export const styles = css`
     grid-template-rows: 0fr;
     visibility: hidden;
     transition:
-      grid-template-rows 200ms cubic-bezier(0.2, 0, 0, 1),
-      visibility 0s 200ms;
+      grid-template-rows var(--mnw-spring-medium-low-ms, 400ms)
+        var(--mnw-spring-medium-low, cubic-bezier(0.2, 0, 0, 1)),
+      visibility 0s var(--mnw-spring-medium-low-ms, 400ms);
   }
 
   :host([open]) .children {

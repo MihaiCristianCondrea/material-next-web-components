@@ -6,7 +6,7 @@
 /** App Toolkit's screen states (`LoadingScreen`, `NoDataScreen`): what fills a screen with nothing to show yet. */
 
 import {html, nothing} from 'lit';
-import {entrance} from '../motion/entrance.js';
+import {entrance} from '../../motion/entrance.js';
 import {loadingIndicator} from './loading-indicator.js';
 import {generalButton, symbol} from './parts.js';
 

@@ -20,6 +20,7 @@ import type {
 import {windowOf, type WindowSpec} from '../domain/windows.js';
 import {applyAppearance} from '../ui/color-schemes.js';
 import '../ui/device-frame.js';
+import {watchVisible} from '../../internal/watch-visible.js';
 
 export interface ScreenHostOptions {
   registry: ScreenRegistry;
@@ -90,7 +91,7 @@ export class ScreenHost {
   private readonly opts: Omit<ScreenHostOptions, 'registry' | 'id' | 'state'>;
   private visible = true;
   private history: Array<{id: string; state: ScreenState}> = [];
-  private observer?: IntersectionObserver;
+  private stopWatching?: () => void;
 
   constructor(
     el: HTMLElement,
@@ -194,19 +195,16 @@ export class ScreenHost {
 
   destroy() {
     ticking.delete(this);
-    this.observer?.disconnect();
+    this.stopWatching?.();
     render(null, this.el);
   }
 
   private syncClock() {
     if (this.screen?.tick) {
       ticking.add(this);
-      if (!this.observer && 'IntersectionObserver' in window) {
-        this.observer = new IntersectionObserver(([entry]) => {
-          this.visible = entry.isIntersecting;
-        });
-        this.observer.observe(this.el);
-      }
+      this.stopWatching ??= watchVisible(this.el, (visible) => {
+        this.visible = visible;
+      });
       startClock();
     } else {
       ticking.delete(this);

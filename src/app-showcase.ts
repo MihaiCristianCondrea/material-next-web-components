@@ -6,9 +6,10 @@
 import '@material/web/button/outlined-button.js';
 import '@material/web/labs/card/outlined-card.js';
 import '@material/web/icon/icon.js';
-import '@material/web/progress/circular-progress.js';
 import {LitElement, html} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
+import './loading-indicator.js';
+import {entrance} from './motion/entrance.js';
 import {styles} from './app-showcase-styles.js';
 
 export interface AppItem {
@@ -118,7 +119,7 @@ export class MaterialNextAppShowcase extends LitElement {
   override render() {
     return html`
       <section class="showcase-section" aria-labelledby="showcase-title">
-        <div class="section-heading">
+        <div class="section-heading" ${entrance()}>
           <h2 id="showcase-title">${this.headline}</h2>
           <md-outlined-button
             class="view-all-link"
@@ -138,23 +139,22 @@ export class MaterialNextAppShowcase extends LitElement {
 
   private renderContent() {
     if (this.isLoading) {
-      return html`<div class="showcase-loading">
-        <md-circular-progress
-          indeterminate
-          aria-label="Loading apps"
-        ></md-circular-progress>
+      return html`<div class="showcase-loading" ${entrance()}>
+        <mnw-loading-indicator label="Loading apps"></mnw-loading-indicator>
         <span>Loading apps…</span>
       </div>`;
     }
 
     if (this.errorMessage) {
-      return html`<div class="showcase-error">${this.errorMessage}</div>`;
+      return html`<div class="showcase-error" ${entrance()}>
+        ${this.errorMessage}
+      </div>`;
     }
 
     return html`<div class="apps-grid">
       ${this.apps.map(
         (app) =>
-          html`<md-outlined-card class="app-card">
+          html`<md-outlined-card class="app-card" ${entrance()}>
             <div class="app-icon">
               ${
                 app.iconUrl

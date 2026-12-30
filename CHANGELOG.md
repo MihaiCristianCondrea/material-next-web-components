@@ -13,7 +13,9 @@ Last updated: December 30, 2026.
 - App Toolkit screens in `toolkit.js`. `defineToolkit()` makes onboarding, settings with their pages, help, support and the changelog sheet for an app's marketing previews, and the drawer and menu entries that open them. An app gives its version, palettes, questions and changelog, adds its own settings rows and onboarding pages, and can replace any word.
 - The parts those screens are built from, for the app's own: preference rows, buttons, switches, segmented buttons, dialogs, the theme and palette pickers, and the loading, empty and error states, with `phasePresets()` to review them.
 - `mnw-android-content` writes an app's help questions, changelog and other strings as a module, so previews use the app's own words.
-- App Toolkit's motion: `entrance()` fades and lifts components in one after another when a screen opens, and Compose's springs are CSS easings in three tempos.
+- Every element moves as App Toolkit does. Elements fade in and rise one after another when they are first seen, what an app bar holds comes in from its side, and drawers, panels, pills and colors move on Compose's springs.
+- `motion.js` has that motion for the rest of a page: `entrance()`, `enter()` and the `@componentEntrance()` decorator, `pageTransition()` and `slidePage()`, and the springs as CSS easings in three tempos.
+- `<mnw-loading-indicator>` draws Material 3 Expressive's loading indicator with Android's own shapes and spring. The app showcase and App Toolkit's screens use it.
 - `<mnw-pager>`, `<mnw-page-indicator>` and `<mnw-confetti>`.
 - Back in a preview returns to the screen that opened this one, as it was left. `ScreenHost` has `open()`, `returnTo()` and `back()`, and a screen gets `back()`.
 - `state.session` goes along to every screen that opens. Its `appearance` recolours the preview: light or dark, a palette, a wallpaper variant, black surfaces.
@@ -25,7 +27,14 @@ Last updated: December 30, 2026.
 
 - Every documented element and API is stable: a breaking change comes only in a major version. The documentation layout elements stay internal candidates.
 - Large titles scroll with the content and fade into the app bar, as App Toolkit's do.
+- The marketing hub slides between its gallery and a screen, instead of a cross-fade, and `<mnw-home>` between its two views.
+- Panels under app bar buttons fade out when they close.
+- The badges no longer shrink when they are pressed.
 - Dependencies are up to date.
+
+### Removed
+
+- `--mnw-card-index` on `<mnw-screen-card>`: cards number themselves.
 
 ### Fixed
 
@@ -33,6 +42,7 @@ Last updated: December 30, 2026.
 - A marketing hub that is destroyed during a view transition stays gone.
 - A choice whose value is empty shows as none in the prototype panel, instead of a chip without a name.
 - A code block with long lines scrolls with the keyboard.
+- The app shell's bar takes its scrolled color on a busy page, and after the shell is moved on the page.
 - An icon from Material Symbols Rounded falls back to Outlined when a page loads only that font.
 - A screen card's name is a second-level heading, so the gallery's headings are in order, and the prototype page has a main landmark.
 

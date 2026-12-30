@@ -21,6 +21,7 @@ import {
 } from '../domain/preview-settings.js';
 import {NAV_OPTIONS, THEME_OPTIONS} from './options.js';
 import {segments, select} from './controls.js';
+import {componentEntrance} from '../../motion/entrance.js';
 import {styles} from './preview-controls-styles.js';
 
 export type SettingsChangeEvent = CustomEvent<PreviewSettings>;
@@ -32,6 +33,7 @@ export type SettingsChangeEvent = CustomEvent<PreviewSettings>;
  * @fires settings-change - The new settings, as `detail`.
  */
 @customElement('mnw-preview-controls')
+@componentEntrance()
 export class MaterialNextPreviewControls extends LitElement {
   static override styles = styles;
 
