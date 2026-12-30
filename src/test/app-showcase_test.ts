@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import {fixture, assert, waitUntil} from '@open-wc/testing';
+import {fixture, assert} from '@open-wc/testing';
+import {until} from './until.js';
 import {html} from 'lit/static-html.js';
 import '../app-showcase.js';
 
@@ -32,7 +33,7 @@ suite('mnw-app-showcase', () => {
         limit="1"
       ></mnw-app-showcase>`
     );
-    await waitUntil(
+    await until(
       () => el.shadowRoot!.querySelectorAll('md-outlined-card').length === 1,
       'app cards rendered'
     );
@@ -61,7 +62,7 @@ suite('mnw-app-showcase', () => {
       );
     };
     const el = await fixture(html`<mnw-app-showcase></mnw-app-showcase>`);
-    await waitUntil(
+    await until(
       () => el.shadowRoot!.querySelectorAll('md-outlined-card').length === 1
     );
     const root = el.shadowRoot!;
@@ -98,7 +99,7 @@ suite('mnw-app-showcase', () => {
         apps-endpoint="https://example.com/unsafe.json"
       ></mnw-app-showcase>`
     );
-    await waitUntil(
+    await until(
       () => el.shadowRoot!.querySelectorAll('md-outlined-card').length === 1
     );
     assert.isNull(el.shadowRoot!.querySelector('img'));
@@ -123,13 +124,13 @@ suite('mnw-app-showcase', () => {
         apps-endpoint="https://example.com/gamma.json"
       ></mnw-app-showcase>`
     );
-    await waitUntil(() => calls.includes('https://example.com/gamma.json'));
+    await until(() => calls.includes('https://example.com/gamma.json'));
     await fixture(
       html`<mnw-app-showcase
         apps-endpoint="https://example.com/delta.json"
       ></mnw-app-showcase>`
     );
-    await waitUntil(() => calls.includes('https://example.com/delta.json'));
+    await until(() => calls.includes('https://example.com/delta.json'));
     assert.sameMembers(calls, [
       'https://example.com/gamma.json',
       'https://example.com/delta.json',
@@ -148,14 +149,14 @@ suite('mnw-app-showcase', () => {
       ></mnw-app-showcase>`
     );
     el.setAttribute('apps-endpoint', 'https://example.com/fast.json');
-    await waitUntil(() => resolvers.has('https://example.com/fast.json'));
+    await until(() => resolvers.has('https://example.com/fast.json'));
     resolvers.get('https://example.com/fast.json')!(
       new Response(JSON.stringify([app('Fast')]), {status: 200})
     );
     resolvers.get('https://example.com/slow.json')!(
       new Response(JSON.stringify([app('Slow')]), {status: 200})
     );
-    await waitUntil(() => el.shadowRoot!.textContent!.includes('Fast'));
+    await until(() => el.shadowRoot!.textContent!.includes('Fast'));
     assert.notInclude(el.shadowRoot!.textContent, 'Slow');
   });
 
@@ -168,7 +169,7 @@ suite('mnw-app-showcase', () => {
         limit="-1"
       ></mnw-app-showcase>`
     );
-    await waitUntil(() => el.shadowRoot!.textContent!.includes('No apps'));
+    await until(() => el.shadowRoot!.textContent!.includes('No apps'));
     assert.lengthOf(el.shadowRoot!.querySelectorAll('md-outlined-card'), 0);
   });
 });

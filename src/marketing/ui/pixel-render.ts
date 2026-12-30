@@ -13,7 +13,6 @@ import {
   TextureLoader,
   WebGLRenderer,
   type Group,
-  type Texture,
 } from 'three';
 import {type PixelFinish} from '../domain/pixel.js';
 import {createPixelModel, createStudio} from './pixel-model.js';
@@ -46,15 +45,17 @@ export interface PixelRenderRequest {
 // One renderer, environment and model per finish for the whole page: a gallery
 // of phones uses a single WebGL context however many cards it has.
 let renderer: WebGLRenderer | undefined;
-let environment: Texture | undefined;
+let starting: Promise<WebGLRenderer> | undefined;
 const scene = new Scene();
 const camera = new PerspectiveCamera();
 const models = new Map<string, Promise<Group>>();
 const ready = new Map<string, Group>();
 
-const setUp = () => {
-  if (renderer) return renderer;
-  renderer = new WebGLRenderer({
+/** Lets the page answer input and draw before the next step of a long start. */
+const turn = () => new Promise((resolve) => setTimeout(resolve));
+
+const setUp = async () => {
+  const gl = new WebGLRenderer({
     canvas: document.createElement('canvas'),
     alpha: true,
     antialias: true,
@@ -62,12 +63,13 @@ const setUp = () => {
     preserveDrawingBuffer: true,
     powerPreference: 'low-power',
   });
-  renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.setClearColor(0x000000, 0);
+  gl.outputColorSpace = SRGBColorSpace;
+  gl.toneMapping = ACESFilmicToneMapping;
+  gl.setClearColor(0x000000, 0);
+  await turn();
   const studio = createStudio();
-  const pmrem = new PMREMGenerator(renderer);
-  environment = pmrem.fromScene(studio, 0.02).texture;
+  const pmrem = new PMREMGenerator(gl);
+  scene.environment = pmrem.fromScene(studio, 0.02).texture;
   pmrem.dispose();
   studio.traverse((node) => {
     if (node instanceof Mesh) {
@@ -75,8 +77,8 @@ const setUp = () => {
       (node.material as {dispose(): void}).dispose();
     }
   });
-  scene.environment = environment;
-  return renderer;
+  await turn();
+  return (renderer = gl);
 };
 
 const modelKey = (finish: PixelFinish, logo?: string) =>
@@ -91,7 +93,7 @@ export const preparePixel = (finish: PixelFinish, logo?: string) => {
   let model = models.get(key);
   if (!model) {
     model = (async () => {
-      setUp();
+      const gl = await (starting ??= setUp());
       const texture = logo
         ? await new TextureLoader().loadAsync(logo)
         : undefined;
@@ -99,6 +101,9 @@ export const preparePixel = (finish: PixelFinish, logo?: string) => {
         finish,
         backDecal: texture ? {texture} : undefined,
       });
+      await turn();
+      // The browser builds the materials' shaders beside the page, not in the first drawing.
+      await gl.compileAsync(group, camera, scene);
       ready.set(key, group);
       return group;
     })();

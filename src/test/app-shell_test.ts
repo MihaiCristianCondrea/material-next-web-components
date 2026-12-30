@@ -14,6 +14,7 @@ import {
   type MaterialNextAppShell,
   type MaterialNextNavigationItem,
 } from '../app-shell/index.js';
+import {until} from './until.js';
 
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
@@ -365,8 +366,7 @@ suite('mnw-app-shell', () => {
     tall.style.height = '3000px';
     shell.append(tall);
     window.scrollTo(0, 400);
-    for (let i = 0; i < 10 && !shell.scrolled; i++) await frame();
-    assert.isTrue(shell.scrolled);
+    await until(() => shell.scrolled);
     window.scrollTo(0, 0);
     tall.remove();
   });

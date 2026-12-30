@@ -26,6 +26,7 @@ import {
   type MaterialNextDeviceFrame,
   PIXEL_FINISH_NAMES,
 } from '../marketing/index.js';
+import {until} from './until.js';
 
 // The test server serves the repository root, where the shipped assets live.
 configureMarketingAssets({base: '/assets/marketing/'});
@@ -437,15 +438,6 @@ suite('marketing elements', () => {
   });
 });
 
-/** Resolves once `check()` holds; fails after `timeout` ms. */
-const until = async (check: () => boolean, timeout = 3000) => {
-  const end = performance.now() + timeout;
-  while (!check()) {
-    if (performance.now() > end) throw new Error(`Timed out: ${check}`);
-    await new Promise((r) => setTimeout(r, 16));
-  }
-};
-
 suite('marketing hub', () => {
   test('opens a screen and returns to the gallery without a page load', async () => {
     const start = location.href;
@@ -484,20 +476,13 @@ suite('marketing hub', () => {
     }
   });
 
-  test('a view transition the browser does not begin is skipped, and none outlives the hub', async () => {
+  test('a view transition that begins after the hub is gone changes nothing', async () => {
     const start = location.href;
     const nativeStart = document.startViewTransition;
     let begin = () => {};
-    let skipped = 0;
     document.startViewTransition = ((update: () => void) => {
       begin = update;
-      return {
-        ready: new Promise(() => {}),
-        skipTransition: () => {
-          skipped++;
-          update();
-        },
-      };
+      return {ready: new Promise(() => {})};
     }) as unknown as typeof document.startViewTransition;
     const root = await fixture<HTMLDivElement>(html`<div></div>`);
     const hub = mountMarketingHub({
@@ -508,14 +493,9 @@ suite('marketing hub', () => {
     });
     try {
       hub.go(`${location.pathname}?id=a`);
-      assert.equal(hub.page(), 'gallery');
-      await until(() => hub.page() === 'prototype');
-      assert.equal(skipped, 1);
-      hub.go(`${location.pathname}?id=a&theme=dark`);
       hub.destroy();
-      const {childElementCount} = root;
       begin();
-      assert.equal(root.childElementCount, childElementCount);
+      assert.equal(hub.page(), 'gallery');
     } finally {
       hub.destroy();
       document.startViewTransition = nativeStart;

@@ -15,6 +15,7 @@ import {
   type MaterialNextAndroidScreen,
   type PreviewScreenState,
 } from '../marketing/index.js';
+import {until} from './until.js';
 
 const APP = definePreviewApp({
   name: 'Sample',
@@ -57,13 +58,6 @@ const buttonByLabel = (el: Element, label: string) =>
   ].find((b) => (b.ariaLabel ?? b.getAttribute('aria-label')) === label)!;
 const labelText = (item: Element) =>
   item.querySelector('span:not(.badge)')!.textContent!.trim();
-const until = async (check: () => boolean, timeout = 3000) => {
-  const end = performance.now() + timeout;
-  while (!check() && performance.now() < end)
-    await new Promise((r) => setTimeout(r, 16));
-  assert.isTrue(check());
-};
-
 suite('previewChrome', () => {
   test('layout boundaries pick the navigation the library does', () => {
     const at = (w: number) => previewChrome(APP, {window: win(w)});

@@ -34,9 +34,6 @@ export interface MarketingHubHandle {
   destroy(): void;
 }
 
-/** How long a busy browser may take to begin a view transition before the page changes without one. */
-const TRANSITION_PATIENCE_MS = 400;
-
 const isPrototype = (url: URL) => url.searchParams.has('id');
 
 /**
@@ -101,14 +98,7 @@ export const mountMarketingHub = ({
     const start = document.startViewTransition;
     // A hidden page has nothing to animate, and its transition would wait.
     if (start && document.visibilityState === 'visible') {
-      const late = setTimeout(
-        () => transition.skipTransition(),
-        TRANSITION_PATIENCE_MS
-      );
-      const transition = start.call(document, () => {
-        clearTimeout(late);
-        show();
-      });
+      const transition = start.call(document, show);
       // A later navigation can skip this animation while its DOM update still succeeds.
       // Only animation readiness is optional; callback failures remain observable.
       void transition.ready.catch(() => {});
