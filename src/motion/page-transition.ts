@@ -182,7 +182,8 @@ const STARTS: Record<PageMove, [share: number, most: number]> = {
 
 /**
  * The same motion for a page inside an element, such as one view of a tabbed layout: call it on the new view once it is
- * on the page. The rest of the document does not move, and the view that was there is gone at once.
+ * on the page. The rest of the document does not move, and the view that was there is gone at once. Give the element
+ * around it `overflow: clip`, so a view that comes in from beside it does not widen the page.
  */
 export const slidePage = (page: HTMLElement, move: PageMove = 'open') => {
   if (stillMotion() || !page.animate) return;

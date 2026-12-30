@@ -329,13 +329,22 @@ await inParallel(
     // Capture mode (panel=none) is the bare screen at its exact size, on purpose.
     if (new URL(url).searchParams.get('panel') === 'none') return;
     where.at = `${url.slice(origin.length)} at 360px`;
-    await phone.goto(url, {waitUntil: 'networkidle'});
-    await settle(phone);
-    const width = await phone.evaluate(
-      () => document.documentElement.scrollWidth
-    );
-    if (width > 361)
-      problem(where.at, `scrolls sideways (content is ${width}px wide)`);
+    // First with every entrance held at its start, then at rest.
+    phone.motion ??= await phone.context().newCDPSession(phone);
+    await phone.motion.send('Animation.enable');
+    for (const playbackRate of [0, 1]) {
+      await phone.motion.send('Animation.setPlaybackRate', {playbackRate});
+      if (!playbackRate) await phone.goto(url, {waitUntil: 'networkidle'});
+      await settle(phone);
+      const width = await phone.evaluate(
+        () => document.documentElement.scrollWidth
+      );
+      if (width > 361)
+        problem(
+          where.at,
+          `scrolls sideways ${playbackRate ? 'at rest' : 'while it enters'} (content is ${width}px wide)`
+        );
+    }
   }
 );
 

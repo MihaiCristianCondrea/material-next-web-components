@@ -32,6 +32,7 @@ export const styles = css`
     );
     color: var(--md-sys-color-on-surface, #1d1b20);
     backdrop-filter: blur(18px);
+    overflow-x: clip;
   }
 
   .leading {

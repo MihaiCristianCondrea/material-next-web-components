@@ -76,7 +76,7 @@ const open = async (url, move) => {
 
 `pageTransition()` uses the browser's view transitions, and just changes the page where there are none. The old page stands still while the update runs, so load first, and do not wait for an animation frame in it.
 
-For a view inside a page, call `slidePage(view, move)` once the new view is there. The rest of the page does not move.
+For a view inside a page, call `slidePage(view, move)` once the new view is there. The rest of the page does not move. Give the element around the view `overflow: clip`, so a view that comes in from the side does not widen the page.
 
 ### Springs
 

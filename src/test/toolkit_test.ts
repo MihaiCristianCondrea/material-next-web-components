@@ -38,6 +38,7 @@ import {
   toggled,
   toolkitStrings,
 } from '../toolkit/index.js';
+import {delaysOf, entered} from './entrances.js';
 import {until} from './until.js';
 
 const CHANGELOG = `# Changelog
@@ -267,13 +268,9 @@ suite('toolkit motion', () => {
       </mnw-android-screen>`;
     render([screen(true), screen(true), screen(false)], root);
     const paragraphs = [...root.querySelectorAll('p')];
-    const running = (el: Element) =>
-      el.getAnimations().filter((a) => a.playState === 'running');
-    await until(() =>
-      paragraphs.slice(0, 4).every((p) => running(p).length === 2)
-    );
+    await until(() => paragraphs.slice(0, 4).every(entered));
     assert.deepEqual(
-      paragraphs.map((p) => running(p)[0]?.effect!.getTiming().delay),
+      paragraphs.map((p) => delaysOf(p)[0]),
       [0, 50, 0, 50, undefined, undefined]
     );
     root.remove();

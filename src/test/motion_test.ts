@@ -17,6 +17,7 @@ import {
   slidePage,
   type PageMove,
 } from '../motion/index.js';
+import {delaysOf, entered, entrancesOf} from './entrances.js';
 import {until} from './until.js';
 
 @customElement('test-entering')
@@ -27,11 +28,6 @@ class TestEntering extends LitElement {
   }
 }
 
-const delays = (el: Element) =>
-  el.getAnimations().map(({effect}) => effect!.getTiming().delay);
-const moves = (el: Element) => el.getAnimations().length > 0;
-const plays = (el: Element) =>
-  el.getAnimations().some(({playState}) => playState === 'running');
 const pause = () => new Promise((resolve) => setTimeout(resolve, 60));
 
 suite('entrance', () => {
@@ -46,21 +42,19 @@ suite('entrance', () => {
       );
     draw();
     const [one, two] = root.querySelectorAll('p');
-    await until(() => plays(one) && plays(two));
+    await until(() => entered(one) && entered(two));
     assert.deepEqual(
-      [delays(one), delays(two)],
+      [delaysOf(one), delaysOf(two)],
       [
         [0, 0],
         [50, 50],
       ]
     );
-    for (const el of [one, two])
-      for (const animation of el.getAnimations()) animation.finish();
     draw(true);
     const three = root.querySelectorAll('p')[2];
-    await until(() => plays(three));
-    assert.deepEqual(delays(three), [0, 0], 'only what is new enters');
-    assert.isFalse(moves(one));
+    await until(() => entered(three));
+    assert.deepEqual(delaysOf(three), [0, 0], 'only what is new enters');
+    assert.lengthOf(entrancesOf(one), 2);
   });
 
   test('waits until it is seen', async () => {
@@ -70,12 +64,12 @@ suite('entrance', () => {
       </div>`
     );
     const below = root.querySelector('p')!;
-    await until(() => moves(below));
+    await until(() => !!entrancesOf(below).length);
     await pause();
-    assert.isFalse(plays(below));
+    assert.isFalse(entered(below));
     assert.equal(getComputedStyle(below).opacity, '0');
     root.scrollTop = 900;
-    await until(() => plays(below));
+    await until(() => entered(below));
   });
 
   test('a group enters together when the group is seen', async () => {
@@ -88,11 +82,13 @@ suite('entrance', () => {
       </div>`
     );
     const [first, last] = root.querySelectorAll('p');
-    await until(() => moves(first) && moves(last));
-    assert.isFalse(plays(first));
+    await until(
+      () => !!entrancesOf(first).length && !!entrancesOf(last).length
+    );
+    assert.isFalse(entered(first));
     root.scrollTop = 900;
-    await until(() => plays(first) && plays(last));
-    assert.deepEqual([delays(first)[0], delays(last)[0]], [0, 50]);
+    await until(() => entered(first) && entered(last));
+    assert.deepEqual([delaysOf(first)[0], delaysOf(last)[0]], [0, 50]);
   });
 
   test('paper shows everything', async () => {
@@ -102,7 +98,7 @@ suite('entrance', () => {
       </div>`
     );
     const below = root.querySelector('p')!;
-    await until(() => moves(below));
+    await until(() => !!entrancesOf(below).length);
     dispatchEvent(new Event('beforeprint'));
     assert.equal(getComputedStyle(below).opacity, '1');
   });
@@ -116,13 +112,13 @@ suite('entrance', () => {
     );
     for (const el of root.querySelectorAll('p')) {
       enter(el);
-      assert.isFalse(moves(el), el.textContent!);
+      assert.isEmpty(entrancesOf(el), el.textContent!);
     }
     document.documentElement.dataset.motion = 'frame';
     try {
       const p = root.appendChild(document.createElement('p'));
       enter(p);
-      assert.isFalse(moves(p));
+      assert.isEmpty(entrancesOf(p));
     } finally {
       delete document.documentElement.dataset.motion;
     }
@@ -133,16 +129,16 @@ suite('entrance', () => {
       html`<test-entering><test-entering>Inner</test-entering></test-entering>`
     );
     const inner = outer.querySelector('test-entering')!;
-    await until(() => plays(outer));
+    await until(() => entered(outer));
     await pause();
-    assert.isFalse(moves(inner));
+    assert.isEmpty(entrancesOf(inner));
     const panel = await fixture(
       html`<div .popover=${'auto'}>
         <test-entering>In a panel</test-entering>
       </div>`
     );
     await pause();
-    assert.isFalse(moves(panel.querySelector('test-entering')!));
+    assert.isEmpty(entrancesOf(panel.querySelector('test-entering')!));
   });
 
   test('every element of the library that is a component enters', async () => {
@@ -152,7 +148,7 @@ suite('entrance', () => {
       html`<mnw-preview-controls></mnw-preview-controls>`,
     ]) {
       const el = await fixture(component);
-      await until(() => plays(el), el.localName);
+      await until(() => entered(el), el.localName);
       el.remove();
     }
   });
@@ -191,17 +187,29 @@ suite('page transition', () => {
         <p>A</p>
       </mnw-app-shell>`
     );
-    await pageTransition(() => (shell.querySelector('p')!.textContent = 'B'), {
-      keep: () => [shell],
-    });
-    const parts = () =>
-      document
-        .getAnimations()
-        .map(({effect}) => (effect as KeyframeEffect).pseudoElement ?? '')
-        .join();
-    await until(() => parts().includes('(mnw-app-bar)'));
-    assert.include(parts(), '(mnw-drawer)');
-    assert.include(parts(), '(root)');
+    let parts = '';
+    const begin = document.startViewTransition;
+    document.startViewTransition = (update) => {
+      const transition = begin.call(document, update);
+      void transition.ready.then(() => {
+        parts = document
+          .getAnimations()
+          .map(({effect}) => (effect as KeyframeEffect).pseudoElement ?? '')
+          .join();
+      });
+      return transition;
+    };
+    try {
+      await pageTransition(
+        () => (shell.querySelector('p')!.textContent = 'B'),
+        {keep: () => [shell]}
+      );
+      await until(() => !!parts);
+    } finally {
+      document.startViewTransition = begin;
+    }
+    for (const part of ['root', 'mnw-app-bar', 'mnw-drawer'])
+      assert.include(parts, `(${part})`);
     await until(() => !document.documentElement.dataset.mnwMove);
     assert.isFalse(shell.hasAttribute('data-mnw-kept'));
   });

@@ -250,6 +250,7 @@ export const styles = css`
     box-sizing: border-box;
     min-height: var(--_bar-height);
     padding: 12px 24px;
+    overflow-x: clip;
     background: var(--_surface);
     transition: background-color var(--mnw-spring-default-effects-ms, 200ms)
       var(--mnw-spring-default-effects, cubic-bezier(0.34, 0.8, 0.34, 1));

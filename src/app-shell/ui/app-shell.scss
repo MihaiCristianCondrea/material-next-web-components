@@ -269,6 +269,8 @@
   box-sizing: border-box;
   min-height: var(--_bar-height);
   padding: 12px 24px;
+  // What comes in from the end side must not widen the page.
+  overflow-x: clip;
   background: var(--_surface);
   transition: background-color motion.spring(default-effects);
 }

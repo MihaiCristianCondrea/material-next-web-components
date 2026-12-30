@@ -23,6 +23,8 @@
   );
   color: var(--md-sys-color-on-surface, #1d1b20);
   backdrop-filter: blur(18px);
+  // What comes in from the end side must not widen the page.
+  overflow-x: clip;
 }
 
 .leading {
