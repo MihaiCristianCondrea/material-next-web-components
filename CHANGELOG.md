@@ -1,10 +1,12 @@
 # Changelog
 
-Last updated: December 30, 2026.
+Last updated: December 31, 2026.
 
 ---
 
-# Unreleased
+# December 31, 2026
+
+**Version:** `0.3.2`
 
 ### Added
 
