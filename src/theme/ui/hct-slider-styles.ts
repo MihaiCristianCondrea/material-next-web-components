@@ -20,7 +20,7 @@ export const styles = css`
 
   .label {
     margin-inline: var(--_inset);
-    font: 400 1rem/1.5rem var(--md-ref-typeface-plain, system-ui, sans-serif);
+    font: 400 1rem / 1.5rem var(--md-ref-typeface-plain, system-ui, sans-serif);
   }
 
   md-slider {

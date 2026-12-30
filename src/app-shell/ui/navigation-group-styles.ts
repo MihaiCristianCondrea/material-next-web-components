@@ -30,11 +30,8 @@ export const styles = css`
     border-radius: 999px;
     background: transparent;
     color: inherit;
-    font: 500
-      var(--mnw-navigation-item-label-size, 0.875rem)/var(
-        --mnw-navigation-item-line-height,
-        1.25rem
-      )
+    font: 500 var(--mnw-navigation-item-label-size, 0.875rem) /
+      var(--mnw-navigation-item-line-height, 1.25rem)
       var(--md-ref-typeface-plain, 'Google Sans Flex', system-ui, sans-serif);
     text-align: start;
     cursor: pointer;

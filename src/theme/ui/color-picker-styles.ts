@@ -16,7 +16,7 @@ export const styles = css`
     flex-direction: column;
     gap: 12px;
     color: var(--md-sys-color-on-surface-variant, #49454f);
-    font: 400 1rem/1.5rem var(--md-ref-typeface-plain, system-ui, sans-serif);
+    font: 400 1rem / 1.5rem var(--md-ref-typeface-plain, system-ui, sans-serif);
   }
 
   .swatch-row,

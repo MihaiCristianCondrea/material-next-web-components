@@ -41,7 +41,7 @@ export const styles = css`
   }
 
   .label {
-    font: 500 12px/16px var(--_hub-font);
+    font: 500 12px / 16px var(--_hub-font);
     letter-spacing: 0.5px;
     color: var(--mnw-hub-text-variant);
     user-select: none;

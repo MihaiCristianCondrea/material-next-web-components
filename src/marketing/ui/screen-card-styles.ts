@@ -87,7 +87,7 @@ export const styles = css`
   h3 {
     margin: 0;
     min-width: 0;
-    font: 500 18px/24px var(--_hub-font);
+    font: 500 18px / 24px var(--_hub-font);
     letter-spacing: 0;
   }
 
@@ -114,7 +114,7 @@ export const styles = css`
     background: var(--mnw-hub-surface-low);
     border: 1px solid var(--mnw-hub-border-subtle);
     color: var(--mnw-hub-text-variant);
-    font: 500 12px/16px var(--_hub-font);
+    font: 500 12px / 16px var(--_hub-font);
     letter-spacing: 0.3px;
     white-space: nowrap;
   }
@@ -122,7 +122,7 @@ export const styles = css`
   p {
     margin: 0;
     max-width: 65ch;
-    font: 400 14px/20px var(--_hub-font);
+    font: 400 14px / 20px var(--_hub-font);
     color: var(--mnw-hub-text-variant);
   }
 

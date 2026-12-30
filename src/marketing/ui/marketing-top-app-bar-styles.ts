@@ -73,7 +73,7 @@ export const styles = css`
   }
 
   .name {
-    font: 500 18px/24px var(--_hub-font);
+    font: 500 18px / 24px var(--_hub-font);
     letter-spacing: 0;
     white-space: nowrap;
     overflow: hidden;

@@ -252,7 +252,7 @@ export const styles = css`
     position: absolute;
     inset: 4px;
     background: var(--_text);
-    mask: var(--_logo) center/contain no-repeat;
+    mask: var(--_logo) center / contain no-repeat;
     filter: var(--mnw-launcher-monochrome-filter, none);
   }
 

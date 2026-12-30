@@ -130,7 +130,7 @@ export const styles = css`
     border: 1px dashed var(--mnw-hub-border);
     color: var(--mnw-hub-text-variant);
     text-align: center;
-    font: 400 14px/20px var(--_hub-font);
+    font: 400 14px / 20px var(--_hub-font);
   }
 
   ::slotted([slot='extra']) {

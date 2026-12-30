@@ -107,7 +107,7 @@ export const styles = css`
     flex: 1;
     min-width: 0;
     margin: 0;
-    font: 400 22px/28px var(--_font);
+    font: 400 22px / 28px var(--_font);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -141,7 +141,7 @@ export const styles = css`
     display: flex;
     align-items: flex-end;
     padding: 0 16px 16px;
-    font: 400 28px/36px var(--_font);
+    font: 400 28px / 36px var(--_font);
     opacity: calc(1 - var(--_title-opacity, 0));
   }
 
@@ -258,7 +258,7 @@ export const styles = css`
   }
 
   .navbar__label {
-    font: 500 12px/16px var(--_font);
+    font: 500 12px / 16px var(--_font);
     letter-spacing: 0.5px;
     max-width: 100%;
     overflow: hidden;
@@ -400,7 +400,7 @@ export const styles = css`
   }
 
   .rail__title {
-    font: 400 22px/28px var(--_font);
+    font: 400 22px / 28px var(--_font);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -457,7 +457,7 @@ export const styles = css`
   }
 
   .rail__label {
-    font: 500 12px/16px var(--_font);
+    font: 500 12px / 16px var(--_font);
     letter-spacing: 0.5px;
     max-width: 88px;
     overflow: hidden;
@@ -515,7 +515,7 @@ export const styles = css`
     gap: 12px;
     padding: 16px 24px;
     margin-top: 4px;
-    font: 400 22px/28px var(--_font);
+    font: 400 22px / 28px var(--_font);
   }
 
   .drawer__header img {
@@ -549,7 +549,7 @@ export const styles = css`
     align-items: center;
     gap: 12px;
     cursor: pointer;
-    font: 500 14px/20px var(--_font);
+    font: 500 14px / 20px var(--_font);
     letter-spacing: 0.1px;
     color: var(--md-sys-color-on-surface-variant);
   }
@@ -575,7 +575,7 @@ export const styles = css`
     border-radius: 8px;
     background: var(--md-sys-color-error);
     color: var(--md-sys-color-on-error);
-    font: 500 11px/16px var(--_font);
+    font: 500 11px / 16px var(--_font);
   }
 
   .badge:empty {
@@ -731,7 +731,7 @@ export const styles = css`
     align-items: center;
     gap: 12px;
     cursor: pointer;
-    font: 400 14px/20px var(--_font);
+    font: 400 14px / 20px var(--_font);
     color: var(--md-sys-color-on-surface);
     --md-icon-size: 24px;
   }

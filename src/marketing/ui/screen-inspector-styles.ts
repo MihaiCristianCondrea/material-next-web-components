@@ -61,7 +61,7 @@ export const styles = css`
 
   .label,
   .control__label {
-    font: 500 12px/16px var(--_hub-font);
+    font: 500 12px / 16px var(--_hub-font);
     letter-spacing: 0.5px;
     color: var(--mnw-hub-text-variant);
   }
@@ -84,7 +84,7 @@ export const styles = css`
     align-items: center;
     gap: 12px;
     min-height: 40px;
-    font: 500 14px/20px var(--_hub-font);
+    font: 500 14px / 20px var(--_hub-font);
   }
 
   .control {
@@ -100,7 +100,7 @@ export const styles = css`
   }
 
   .control__value {
-    font: 500 14px/20px var(--_hub-font);
+    font: 500 14px / 20px var(--_hub-font);
     font-variant-numeric: tabular-nums;
   }
 

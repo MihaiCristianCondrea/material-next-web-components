@@ -181,7 +181,7 @@ export const styles = css`
     display: flex;
     align-items: center;
     gap: 8px;
-    font: 500 14px/20px var(--mnw-hub-font);
+    font: 500 14px / 20px var(--mnw-hub-font);
     color: var(--mnw-hub-text);
     --md-icon-size: 20px;
   }

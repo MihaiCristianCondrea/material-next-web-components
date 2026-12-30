@@ -63,7 +63,7 @@ export const styles = css`
     border: 1px solid var(--mnw-hub-border, rgba(23, 28, 36, 0.1));
     background: var(--mnw-hub-surface, #fff);
     color: var(--mnw-hub-text, #1b1c1e);
-    font: 500 14px/20px var(--_hub-font);
+    font: 500 14px / 20px var(--_hub-font);
     letter-spacing: 0.1px;
     white-space: nowrap;
     transition:

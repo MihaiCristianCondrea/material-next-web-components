@@ -32,7 +32,7 @@ export const styles = css`
       --mnw-site-footer-container-color,
       var(--md-sys-color-surface-container, #edeef4)
     );
-    font: 400 14px/20px
+    font: 400 14px / 20px
       var(--md-ref-typeface-plain, 'Google Sans Flex', system-ui, sans-serif);
   }
 

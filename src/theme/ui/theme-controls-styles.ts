@@ -29,7 +29,7 @@ export const styles = css`
   .heading {
     flex: 1;
     margin: 0;
-    font: 500 1.375rem/1.75rem
+    font: 500 1.375rem / 1.75rem
       var(--md-ref-typeface-brand, system-ui, sans-serif);
   }
 
