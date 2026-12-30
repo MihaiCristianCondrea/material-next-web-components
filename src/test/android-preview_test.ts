@@ -428,6 +428,39 @@ suite('previewScreen', () => {
     assert.deepEqual(calls, [['tools-screen', {railExpanded: true}]]);
   });
 
+  test('keeps the phone in place when the screen inside it changes', async () => {
+    const target = await fixture<HTMLElement>(html`<div></div>`);
+    const screens: MarketingScreen[] = ['home', 'tools'].map((id) => ({
+      id,
+      title: id,
+      description: id,
+      defaults: {},
+      render: () => html`<p>${id}</p>`,
+    }));
+    const screenHost = new ScreenHost(target, {
+      registry: {
+        screens,
+        byId: (id) => screens.find((s) => s.id === id),
+        categories: () => [],
+      },
+      id: 'home',
+      frame: true,
+    });
+    try {
+      const phone = target.querySelector('mnw-device-frame');
+      const first = target.querySelector('p');
+      assert.ok(phone);
+
+      screenHost.go('tools');
+
+      assert.strictEqual(target.querySelector('mnw-device-frame'), phone);
+      assert.equal(target.querySelector('p')!.textContent, 'tools');
+      assert.notStrictEqual(target.querySelector('p'), first);
+    } finally {
+      screenHost.destroy();
+    }
+  });
+
   test('tab switches do not replay the expanded rail label entrance', async () => {
     const target = document.createElement('div');
     document.body.append(target);

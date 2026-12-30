@@ -4,6 +4,14 @@ Last updated: December 30, 2026.
 
 ---
 
+# Unreleased
+
+### Fixed
+
+- The phone stays still when a prototype opens another screen. It used to play its entrance again on every tap in the bottom bar.
+
+---
+
 # December 30, 2026
 
 **Version:** `0.3.1`

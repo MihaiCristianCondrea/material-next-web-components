@@ -260,15 +260,18 @@ export class ScreenHost {
       dark: this.dark,
       navType,
     });
+    // Every screen starts afresh, but in the same phone: a new frame would play its entrance on every navigation.
+    const fresh = keyed(screen.id, tpl);
     const device = windowOf(win).device;
-    const framed =
+    render(
       this.opts.frame && device
         ? html`<mnw-device-frame
             device=${device}
             tone=${this.dark ? 'dark' : 'light'}
-            >${tpl}</mnw-device-frame
+            >${fresh}</mnw-device-frame
           >`
-        : tpl;
-    render(keyed(screen.id, framed), this.el);
+        : fresh,
+      this.el
+    );
   }
 }
